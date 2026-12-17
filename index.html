@@ -31,12 +31,13 @@ nav a{text-decoration:none;opacity:.9}nav a:hover{opacity:1;text-decoration:unde
 h1 span{display:inline-block}
 h1{font-size:clamp(34px,4.1vw,56px);line-height:1.15;margin:8px 0 18px;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 .hero .sub2{font-size:clamp(19px,1.9vw,24px);font-weight:700;color:#e6f5c8;margin:0 0 14px;max-width:26em;line-height:1.4}
-.news{display:inline-block;background:#fbfaf4;color:#14211d;border-top:4px double #14211d;border-bottom:1px solid #14211d;padding:10px 16px 9px;margin:0 0 22px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);max-width:34em;transform:rotate(-.6deg)}
-.hero .news p{margin:0;color:#14211d;text-shadow:none;max-width:none}
-.hero .news .nh{font-size:clamp(26px,2.8vw,34px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.news{display:inline-block;position:relative;margin:0 0 24px;padding:12px 20px 12px 18px;max-width:36em;background:linear-gradient(90deg,rgba(0,40,34,.5),rgba(0,40,34,.22) 60%,rgba(0,40,34,0));border-left:3px solid var(--lime);border-radius:0 6px 6px 0}
+.hero .news p{margin:0;color:#fff;max-width:none;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.hero .news .nh{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--lime)}
 .hero .news .nb span{display:inline-block}
-.hero .news .nb{font-size:clamp(16px,1.5vw,18px);font-weight:700;margin-top:4px;color:#14211d;text-shadow:none}
-.hero .news .nf{font-size:13px;color:#5b6661;margin-top:4px;text-shadow:none}
+.hero .news .nb{font-size:clamp(16px,1.5vw,18px);font-weight:600;margin-top:4px;color:#fff}
+.hero .news .nf{font-size:13px;color:rgba(255,255,255,.72);margin-top:6px;letter-spacing:.01em}
+@media(max-width:600px){.news{padding:10px 14px 10px 14px;margin-bottom:20px}}
 .slides{position:absolute;inset:0;overflow:hidden;z-index:0}
 .slides i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:sl 25s linear infinite;will-change:opacity,transform}
 .slides i:nth-child(1){background-image:url(camp.jpg)}.slides i:nth-child(2){background-image:url(pen.jpg);animation-delay:5s}.slides i:nth-child(3){background-image:url(hos.jpg);animation-delay:10s}.slides i:nth-child(4){background-image:url(sol.jpg);animation-delay:15s}.slides i:nth-child(5){background-image:url(care.jpg);animation-delay:20s}
