@@ -107,6 +107,13 @@ h2{font-size:20px;margin:30px 0 10px}
 <script>
 /* 구글 Apps Script 웹 앱 주소. 비어 있으면 시안 모드(전송 없음). */
 const ENDPOINT='https://script.google.com/macros/s/AKfycbwB-4mqhGx9A7lItbtxX0o5le235HhVpUbwo0EiDSLFLg2E6FKolTBzSJH_WNynlSZp/exec';
+
+function formPost(txt){return new Promise(res=>{
+  const n='up'+Date.now(),f=document.createElement('iframe');f.name=n;f.style.display='none';document.body.appendChild(f);
+  const fm=document.createElement('form');fm.method='POST';fm.action=ENDPOINT;fm.target=n;fm.enctype='application/x-www-form-urlencoded';fm.style.display='none';
+  const i=document.createElement('input');i.type='hidden';i.name='payload';i.value=txt;fm.appendChild(i);document.body.appendChild(fm);
+  let done=false;const fin=()=>{if(!done){done=true;res();}};f.onload=fin;setTimeout(fin,60000);fm.submit();
+});}
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
 const JOB={med:'병원·의원',care:'요양원·실버타운',camp:'야영장·캠핑장',solar:'태양광 발전',hotel:'호텔·콘도',resort:'휴양업',tpen:'관광펜션·한옥체험',pen:'일반 펜션',mfg:'제조업',it:'소프트웨어·IT',oth:'기타'};
@@ -165,7 +172,12 @@ $('up').addEventListener('submit',async e=>{
   const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:$('ms').value.trim(),result:q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:q.get('prev')||'',files,at:new Date().toISOString()};
   $('go').disabled=true;$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
   try{
-    if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw j.error||'전송 실패';}
+    if(ENDPOINT){
+      const txt=JSON.stringify(body);let r=null;
+      try{r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});}catch(e){r=null;}
+      if(r){const j=await r.json();if(!j.ok)throw j.error||'전송 실패';}
+      else{await formPost(txt);}
+    }
     else{await new Promise(r=>setTimeout(r,900));$('demo').hidden=false;}
     bar.style.width='100%';$('rid').textContent=id;$('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
   }catch(x){$('err').textContent='보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 전화 주세요.';$('go').disabled=false;}
