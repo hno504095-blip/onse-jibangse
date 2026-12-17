@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>취득세 환급 예상 검토표 · 세무법인 온세 지방세 전담팀</title>
+<meta name="description" content="업종, 취득 시기, 지역, 납부한 취득세만 고르면 취득세 환급 가능 여부와 예상 환급액을 바로 볼 수 있습니다.">
+<meta property="og:title" content="취득세 환급 예상 검토표 · 세무법인 온세 지방세 전담팀">
+<meta property="og:description" content="납부한 취득세를 넣으면 예상 환급액이 바로 나옵니다.">
+<meta property="og:image" content="https://hno504095-blip.github.io/onse-jibangse/hero_m.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--sub:light-dark(#555,#aaa);--line:light-dark(#d6d6d6,#333);--field:light-dark(#f6f6f6,#1c1c1c);--res:#b8f5d0;--resink:#0b2b1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 50px}
+header{border-bottom:2px solid var(--ink);padding-bottom:12px}
+.org{font-size:14px;color:var(--sub)}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.2;margin:6px 0 0}
+.res{background:var(--res);color:var(--resink);margin:18px -16px;padding:22px 16px;display:grid;gap:4px}
+.res.no{background:#e9e9e9}.res.chk{background:#ffe9a8}
+.res .lb{font-size:15px}
+.res .big{font-size:clamp(32px,9vw,46px);font-weight:700;line-height:1.1}
+.res .amt{font-size:19px;font-weight:500}
+.f{display:grid;gap:14px;margin-top:8px}
+label{display:grid;gap:4px;font-size:15px;color:var(--sub)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px;width:100%}
+input:focus,select:focus{outline:2px solid #1a9a5a;outline-offset:1px}
+ul{margin:20px 0 0;padding-left:1.2em;font-size:15px}li{margin:4px 0}
+.top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}.top a{color:var(--sub)}
+.go{display:grid;gap:8px;margin-top:22px}.go a{display:block;text-align:center;padding:14px;border-radius:8px;font-weight:700;text-decoration:none}.go .p{background:#00463c;color:#fff}.go .s{border:1.5px solid #00463c;color:var(--ink)}
+footer{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px;font-size:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="index.html">← 홈페이지</a><a href="tel:01020507029">010-2050-7029</a></div>
+<header>
+<div class="org">세무법인 온세 지방세 전담팀</div>
+<h1>취득세 환급 예상 검토표</h1>
+</header>
+
+<section class="res" id="res" aria-live="polite">
+<div class="lb">검토 결과</div>
+<div class="big" id="verdict">-</div>
+<div class="amt" id="amt"></div>
+</section>
+
+<div class="f">
+<label>업종
+<select id="ind">
+<option value="n">요양원</option>
+<option value="n">병·의원</option>
+<option value="n">태양광 발전</option>
+<option value="n">야영장</option>
+<option value="h">관광숙박업</option>
+<option value="x">기타</option>
+</select></label>
+<label>부동산 취득 시기
+<select id="yr"><option value="26">2026년 이후</option><option value="25">2025년 이전</option></select></label>
+<label>사업장이 인구감소지역에 있나요?
+<select id="area"><option value="y">예</option><option value="u">모름</option><option value="n">아니오</option></select></label>
+<label>그 사업장은
+<select id="biz"><option value="y">새로 시작한 사업장</option><option value="u">기존 사업장을 넓힌 것 / 모름</option></select></label>
+<label>납부한 취득세 (원)<input id="paid" inputmode="numeric" value="46,000,000"></label>
+</div>
+
+<ul>
+<li>예상 환급액은 대략적인 금액이며, 서류 확인 후 확정됩니다.</li>
+<li>수수료는 환급이 결정된 경우에만 환급금 내에서 받습니다. (착수금 없음, 전액 후불)</li>
+</ul>
+
+<div class="go"><a class="p" id="up" href="upload.html">서류 올리고 정확한 환급액 받기</a><a class="s" href="index.html#ask">세무사 상담 신청</a></div>
+
+<footer>
+세무법인 온세 지방세 전담팀 · 담당 노현철 부장<br>상담 <a href="tel:01020507029">010-2050-7029</a> · 카카오톡 채널 '온세취득세'
+</footer>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const num=s=>Number(String(s).replace(/[^\d]/g,''))||0;
+function man(v){const m=Math.round(v/1e6)*100;return m>=10000?`약 ${(m/10000).toFixed(1).replace(/\.0$/,'')}억원`:`약 ${m.toLocaleString('ko-KR')}만원`;}
+function calc(){
+  const ind=$('ind').value,yr=$('yr').value,area=$('area').value,biz=$('biz').value,paid=num($('paid').value);
+  let s;
+  if(ind==='x'||area==='n'||(ind==='n'&&yr==='25'))s='no';
+  else if(area==='u'||biz==='u'||(ind==='h'&&yr==='25'))s='chk';
+  else s='ok';
+  const refund=paid>2300000?paid*0.85:paid;
+  $('res').className='res'+(s==='no'?' no':s==='chk'?' chk':'');
+  $('verdict').textContent=s==='ok'?'환급 가능':s==='chk'?'검토 필요':'환급 어려움';
+  $('amt').textContent=s==='no'?'':paid?`예상 환급액 ${man(refund)}`:'납부한 취득세를 넣으면 예상 환급액이 나옵니다';
+}
+$('paid').addEventListener('input',e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):'';});
+document.addEventListener('input',calc);document.addEventListener('change',calc);calc();
+}
+</script>
+</body>
+</html>
