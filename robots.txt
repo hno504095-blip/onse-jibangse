@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /onse-jibangse/upload.html
+Sitemap: https://hno504095-blip.github.io/onse-jibangse/sitemap.xml
