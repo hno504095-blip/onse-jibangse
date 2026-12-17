@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서류 올리기 · 세무법인 온세 지방세 전담팀</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#10201c;--soft:#4a5a55;--green:#00463c;--lime:#e6f5c8;--line:#d9e2de;--panel:#f3f7f4;--warn:#9a4a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+header{background:#00332b;color:#fff;padding:12px max(5vw,16px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+header a{color:#fff;text-decoration:none;font-weight:700}
+header span{font-size:14px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.25;margin:0 0 8px;letter-spacing:-.02em}
+.lead{color:var(--soft);margin:0 0 20px}
+.sum{background:var(--panel);border-left:4px solid var(--green);padding:12px 16px;border-radius:6px;margin-bottom:24px;font-size:16px}
+.sum b{display:block}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 26px;padding:0;list-style:none;font-size:14px}
+.flow li{padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--soft)}
+.flow li.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+h2{font-size:20px;margin:30px 0 10px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+.slot.done{border-color:var(--green);background:#f6fbf3}
+.ex{width:96px;height:120px;border-radius:6px;background:#fbfaf5;border:1px solid #cfd6d2;position:relative;overflow:hidden}
+.ex i{position:absolute;left:12px;right:12px;height:5px;background:#d5dcd8;border-radius:2px}
+.ex em{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:#7b8783}
+.slot h3{margin:0;font-size:18px}
+.slot .req{font-size:13px;font-weight:700;color:var(--warn);margin-left:6px}
+.slot .opt{font-size:13px;color:var(--soft);margin-left:6px}
+.slot p{margin:4px 0 10px;font-size:15px;color:var(--soft)}
+.slot p a{color:var(--green);font-weight:700}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick label{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--green);color:var(--green);background:#fff}
+.pick label.cam{background:var(--green);color:#fff}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick label:focus-within{outline:3px solid #8fc46a;outline-offset:2px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img,.thumbs .pdf{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;background:#fff}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#333;color:#fff;font-size:14px;line-height:24px;cursor:pointer}
+.tip{background:#fff8e6;border:1px solid #f0d9a4;border-radius:8px;padding:12px 14px;font-size:15px;margin:8px 0 18px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.f label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.f input,.f textarea{width:100%;padding:12px;border:1px solid #b9c6c1;border-radius:8px;font:inherit;font-size:16px}
+.f .full{grid-column:1/-1}
+.agree{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--soft)}
+.agree label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:15px;font-weight:700;margin-top:8px}
+.agree input{width:20px;height:20px;margin-top:2px}
+.go{width:100%;padding:16px;border:0;border-radius:10px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.ok{display:none;text-align:center;padding:30px 16px;border:2px solid var(--green);border-radius:12px;margin-top:20px}
+.ok strong{display:block;font-size:30px;letter-spacing:.04em;margin:6px 0 10px;color:var(--green)}
+.ok ol{text-align:left;max-width:460px;margin:16px auto 0;font-size:15px}
+.demo{font-size:13px;color:var(--warn);margin-top:10px}
+.alt{margin-top:26px;font-size:15px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:560px){.slot{grid-template-columns:minmax(0,1fr)}.ex{display:none}.f{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><a href="index.html">세무법인 온세 지방세 전담팀</a><span>대표전화 <a href="tel:01020507029">010-2050-7029</a></span></header>
+<main>
+<ol class="flow" aria-label="진행 단계"><li>1분 자가진단</li><li class="on">서류 올리기</li><li>세무사 검토·회신</li><li>정식 수임</li><li>경정청구</li></ol>
+<h1>서류를 올려 주시면<br>예상 환급액을 계산해 드립니다</h1>
+<p class="lead">휴대폰으로 서류를 찍어 칸마다 올려 주세요. 담당 세무사가 검토해 영업일 1일 안에 연락드립니다. 검토까지는 비용이 들지 않습니다.</p>
+<div class="sum" id="sum" hidden></div>
+
+<div class="tip"><b>찍기 전에</b><br>밝은 곳에서 서류 네 모서리가 다 보이게 찍어 주세요. 주민등록번호 뒷자리는 손가락이나 종이로 가려 주셔도 됩니다.</div>
+
+<form id="up" novalidate>
+<h2>올릴 서류</h2>
+<div id="slots"></div>
+
+<h2>연락받을 곳</h2>
+<div class="f">
+  <div><label for="nm">성함 또는 상호</label><input id="nm" required autocomplete="name"></div>
+  <div><label for="ph">휴대폰 번호</label><input id="ph" required inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+  <div class="full"><label for="ms">더 알려주실 내용 <span style="font-weight:400;color:var(--soft)">(선택)</span></label><textarea id="ms" rows="3" placeholder="예: 2026년 5월에 캠핑장 부지를 샀고, 야영장업 등록은 7월에 했습니다."></textarea></div>
+</div>
+<div class="agree">
+  수집 항목: 이름(상호), 휴대폰 번호, 올리신 서류 · 목적: 취득세 감면 검토와 회신 · 보유 기간: 검토 후 수임하지 않으면 6개월 뒤 파기, 수임하면 관련 법령에 따른 기간
+  <label><input type="checkbox" id="ag" required> 개인정보 수집·이용에 동의합니다</label>
+</div>
+<button class="go" id="go" type="submit">서류 보내기</button>
+<div class="bar" id="bar"><i></i></div>
+<p id="err" role="alert" style="color:#b3261e;font-weight:700;margin:10px 0 0"></p>
+</form>
+
+<div class="ok" id="ok" role="status">
+  접수되었습니다. 접수번호
+  <strong id="rid"></strong>
+  <ol>
+    <li>담당 세무사가 서류를 검토합니다.</li>
+    <li>영업일 1일 안에 예상 환급액과 수수료를 문자로 알려드립니다.</li>
+    <li>진행을 원하시면 휴대폰으로 위임 서명 한 번만 하시면 됩니다.</li>
+    <li>경정청구서는 저희가 작성해 지자체에 제출합니다.</li>
+  </ol>
+  <p class="demo" id="demo" hidden>시안 화면이라 실제로 전송되지는 않았습니다.</p>
+</div>
+
+<p class="alt">휴대폰으로 올리기 어려우시면 <a href="https://pf.kakao.com/_rNsDX/chat" target="_blank" rel="noopener">카카오톡 채널 '세무법인온세 지방세 전담팀'</a>으로 사진을 보내 주셔도 되고, <a href="tel:01020507029">010-2050-7029</a>로 전화 주셔도 됩니다.</p>
+</main>
+<script>
+/* 구글 Apps Script 웹 앱 주소. 비어 있으면 시안 모드(전송 없음). */
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwB-4mqhGx9A7lItbtxX0o5le235HhVpUbwo0EiDSLFLg2E6FKolTBzSJH_WNynlSZp/exec';
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const JOB={med:'병원·의원',care:'요양원·실버타운',camp:'야영장·캠핑장',solar:'태양광 발전',hotel:'호텔·콘도',resort:'휴양업',tpen:'관광펜션·한옥체험',pen:'일반 펜션',mfg:'제조업',it:'소프트웨어·IT',oth:'기타'};
+const LIC={med:'의료기관 개설신고증(허가증)',care:'노인의료·주거복지시설 신고증',camp:'야영장업 등록증',solar:'발전사업 허가증 또는 사용 전 검사 확인증',hotel:'관광숙박업 등록증',resort:'관광객이용시설업 등록증',tpen:'관광펜션업 지정서 또는 한옥체험업 지정증'};
+const job=q.get('job')||'';
+const SLOTS=[
+ {k:'tax',t:'취득세 납부확인서 또는 영수증',r:1,d:'위택스에서 PDF로 바로 받으실 수 있습니다. <a href="https://www.wetax.go.kr" target="_blank" rel="noopener">위택스</a>에 로그인해 지방세 납부확인서를 발급받아 올려 주세요. 종이 영수증을 찍어 주셔도 됩니다.'},
+ {k:'biz',t:'사업자등록증',r:1,d:'부동산을 쓰는 사업장의 사업자등록증입니다.'},
+ {k:'lic',t:LIC[job]||'영업 등록증·허가증',r:!!LIC[job],d:'업종 감면은 이 서류의 등록일과 업종으로 판단합니다.'},
+ {k:'prop',t:'등기사항증명서 또는 건축물대장',r:0,d:'있으시면 올려 주세요. 없으면 저희가 확인합니다.'},
+ {k:'hist',t:'사업자등록증명(전 사업 이력)',r:q.get('prev')==='y',d:'예전에 사업을 하신 적이 있으면 올려 주세요. 홈택스나 정부24에서 PDF로 받으실 수 있습니다.'},
+ {k:'etc',t:'그 밖의 서류',r:0,d:'계약서, 지자체 안내문 등 참고가 될 만한 것이 있으면 올려 주세요.'}
+];
+const store={};
+if(q.get('m')){const s=$('sum');s.hidden=false;s.innerHTML='';const b=document.createElement('b');b.textContent='1분 자가진단 결과 : '+q.get('m');const t=document.createElement('span');t.textContent=[q.get('loc'),JOB[job],q.get('yr')].filter(Boolean).join(' · ');s.append(b,t);}
+const host=$('slots');
+SLOTS.forEach(s=>{
+  store[s.k]=[];
+  const el=document.createElement('div');el.className='slot';el.id='s_'+s.k;
+  el.innerHTML=`<div class="ex" aria-hidden="true"><i style="top:14px;width:50%"></i><i style="top:30px"></i><i style="top:42px"></i><i style="top:54px;right:30px"></i><i style="top:66px"></i><i style="top:78px;right:40px"></i><em>예시</em></div>
+  <div><h3>${s.t}${s.r?'<span class="req">필수</span>':'<span class="opt">선택</span>'}</h3><p>${s.d}</p>
+  <div class="pick"><label class="cam">사진 찍기<input type="file" accept="image/*" capture="environment" multiple></label><label>파일·사진첩에서 고르기<input type="file" accept="image/*,application/pdf" multiple></label></div>
+  <div class="thumbs"></div></div>`;
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{add(s.k,i.files);i.value='';}));
+  host.append(el);
+});
+function shrink(file){
+  return new Promise((ok,no)=>{
+    if(file.type==='application/pdf'){if(file.size>10*1024*1024)return no('PDF는 10MB까지 올릴 수 있습니다.');const r=new FileReader();r.onload=()=>ok({name:file.name,type:file.type,data:r.result,thumb:null});r.readAsDataURL(file);return;}
+    const img=new Image();const u=URL.createObjectURL(file);
+    img.onload=()=>{const M=1800;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+      const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+      const data=c.toDataURL('image/jpeg',.85);ok({name:file.name.replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data,thumb:data});};
+    img.onerror=()=>no('사진을 읽지 못했습니다. 다시 찍어 주세요.');img.src=u;});
+}
+async function add(k,files){
+  for(const f of files){try{store[k].push(await shrink(f));}catch(e){$('err').textContent=e;}}
+  draw(k);
+}
+function draw(k){
+  const el=$('s_'+k),box=el.querySelector('.thumbs');box.innerHTML='';
+  store[k].forEach((f,i)=>{const fig=document.createElement('figure');
+    if(f.thumb){const im=document.createElement('img');im.src=f.thumb;im.alt=(i+1)+'번째 사진';fig.append(im);}else{const d=document.createElement('div');d.className='pdf';d.textContent='PDF';fig.append(d);}
+    const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','지우기');x.onclick=()=>{store[k].splice(i,1);draw(k);};fig.append(x);box.append(fig);});
+  el.classList.toggle('done',store[k].length>0);
+}
+function rid(){const d=new Date(),p=n=>String(n).padStart(2,'0');const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return 'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+s;}
+$('up').addEventListener('submit',async e=>{
+  e.preventDefault();$('err').textContent='';
+  const miss=SLOTS.filter(s=>s.r&&!store[s.k].length).map(s=>s.t);
+  if(miss.length)return $('err').textContent='꼭 필요한 서류가 빠졌습니다: '+miss.join(', ');
+  if(!$('nm').value.trim()||!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test($('ph').value.trim()))return $('err').textContent='성함과 휴대폰 번호를 확인해 주세요.';
+  if(!$('ag').checked)return $('err').textContent='개인정보 수집·이용에 동의해 주세요.';
+  const id=rid();
+  const files=[];SLOTS.forEach(s=>store[s.k].forEach((f,i)=>files.push({slot:s.t,name:s.k+'_'+(i+1)+'_'+f.name,type:f.type,data:f.data.split(',')[1]})));
+  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:$('ms').value.trim(),result:q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:q.get('prev')||'',files,at:new Date().toISOString()};
+  $('go').disabled=true;$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
+  try{
+    if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw j.error||'전송 실패';}
+    else{await new Promise(r=>setTimeout(r,900));$('demo').hidden=false;}
+    bar.style.width='100%';$('rid').textContent=id;$('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
+  }catch(x){$('err').textContent='보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 전화 주세요.';$('go').disabled=false;}
+});
+</script>
+</body>
+</html>
