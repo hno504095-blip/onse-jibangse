@@ -64,7 +64,7 @@ h2{font-size:20px;margin:30px 0 10px}
 <body>
 <header><a href="index.html">세무법인 온세 지방세 전담팀</a><span>대표전화 <a href="tel:01020507029">010-2050-7029</a></span></header>
 <main>
-<ol class="flow" aria-label="진행 단계"><li>1분 자가진단</li><li class="on">서류 올리기</li><li>세무사 검토·회신</li><li>정식 수임</li><li>경정청구</li></ol>
+<ol class="flow" aria-label="진행 단계"><li>자가진단</li><li class="on">서류 올리기</li><li>세무사 검토·회신</li><li>정식 수임</li><li>경정청구</li></ol>
 <h1>서류를 올려 주시면<br>예상 환급액을 계산해 드립니다</h1>
 <p class="lead">휴대폰으로 서류를 찍어 칸마다 올려 주세요. 담당 세무사가 검토해 영업일 1일 안에 연락드립니다. 검토까지는 비용이 들지 않습니다.</p>
 <div class="sum" id="sum" hidden></div>
@@ -128,7 +128,7 @@ const SLOTS=[
  {k:'etc',t:'그 밖의 서류',r:0,d:'계약서, 지자체 안내문 등 참고가 될 만한 것이 있으면 올려 주세요.'}
 ];
 const store={};
-if(q.get('m')){const s=$('sum');s.hidden=false;s.innerHTML='';const b=document.createElement('b');b.textContent='1분 자가진단 결과 : '+q.get('m');const t=document.createElement('span');t.textContent=[q.get('loc'),JOB[job],q.get('yr')].filter(Boolean).join(' · ');s.append(b,t);}
+if(q.get('m')){const s=$('sum');s.hidden=false;s.innerHTML='';const b=document.createElement('b');b.textContent='자가진단 결과 : '+q.get('m');const t=document.createElement('span');t.textContent=[q.get('loc'),JOB[job],q.get('yr')].filter(Boolean).join(' · ');s.append(b,t);}
 const host=$('slots');
 SLOTS.forEach(s=>{
   store[s.k]=[];
