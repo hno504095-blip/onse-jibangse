@@ -64,7 +64,7 @@ h2{font-size:20px;margin:30px 0 10px}
 <body>
 <header><a href="index.html">세무법인 온세 지방세 전담팀</a><span>대표전화 <a href="tel:01020507029">010-2050-7029</a></span></header>
 <main>
-<ol class="flow" aria-label="진행 단계"><li>자가진단</li><li class="on">서류 올리기</li><li>세무사 검토·회신</li><li>정식 수임</li><li>경정청구</li></ol>
+<ol class="flow" aria-label="진행 단계"><li>자가진단</li><li class="on">서류 올리기</li><li>검토 결과</li><li>전자서명</li><li>경정청구 접수</li><li>지자체 결정</li><li>환급·정산</li></ol>
 <h1>서류를 올려 주시면<br>예상 환급액을 계산해 드립니다</h1>
 <p class="lead">휴대폰으로 서류를 찍어 칸마다 올려 주세요. 담당 세무사가 검토해 영업일 1일 안에 연락드립니다. 검토까지는 비용이 들지 않습니다.</p>
 <div class="sum" id="sum" hidden></div>
@@ -79,6 +79,7 @@ h2{font-size:20px;margin:30px 0 10px}
 <div class="f">
   <div><label for="nm">성함 또는 상호</label><input id="nm" required autocomplete="name"></div>
   <div><label for="ph">휴대폰 번호</label><input id="ph" required inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+  <div class="full"><label for="tx">납부한 취득세 <span style="font-weight:400;color:var(--soft)">(선택, 넣으시면 예상 환급액을 바로 보여 드립니다)</span></label><input id="tx" inputmode="numeric" placeholder="예: 46,000,000"></div>
   <div class="full"><label for="ms">더 알려주실 내용 <span style="font-weight:400;color:var(--soft)">(선택)</span></label><textarea id="ms" rows="3" placeholder="예: 2026년 5월에 캠핑장 부지를 샀고, 야영장업 등록은 7월에 했습니다."></textarea></div>
 </div>
 <div class="agree">
@@ -93,12 +94,15 @@ h2{font-size:20px;margin:30px 0 10px}
 <div class="ok" id="ok" role="status">
   접수되었습니다. 접수번호
   <strong id="rid"></strong>
+  <div id="est" hidden style="background:#e6f5c8;border-radius:8px;padding:12px;margin:6px auto 4px;max-width:460px"><span style="font-size:14px">자동 계산한 예상 환급액(세무사 확인 전)</span><br><b id="estv" style="font-size:26px;color:#00463c"></b></div>
   <ol>
-    <li>담당 세무사가 서류를 검토합니다.</li>
-    <li>영업일 1일 안에 예상 환급액과 수수료를 문자로 알려드립니다.</li>
-    <li>진행을 원하시면 휴대폰으로 위임 서명 한 번만 하시면 됩니다.</li>
+    <li>담당 세무사가 서류를 확인하고 영업일 1일 안에 검토 결과를 문자로 알려드립니다.</li>
+    <li>진행을 원하시면 '내 진행 확인'에서 '맡길게요'를 누르고 휴대폰으로 서명 한 번만 하시면 됩니다.</li>
     <li>경정청구서는 저희가 작성해 지자체에 제출합니다.</li>
+    <li>수수료는 환급된 뒤 환급금에서 정산합니다. 착수금은 없습니다.</li>
   </ol>
+  <p style="margin:14px 0 0"><a class="go" id="st" href="status.html" style="display:inline-block;width:auto;padding:12px 22px;text-decoration:none">내 진행 확인</a></p>
+  <p style="font-size:14px;color:var(--soft);margin:8px 0 0">접수번호와 휴대폰 뒤 4자리로 언제든 확인하실 수 있습니다.</p>
   <p class="demo" id="demo" hidden>시안 화면이라 실제로 전송되지는 않았습니다.</p>
 </div>
 
@@ -161,6 +165,9 @@ function draw(k){
   el.classList.toggle('done',store[k].length>0);
 }
 function rid(){const d=new Date(),p=n=>String(n).padStart(2,'0');const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return 'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+s;}
+const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
+$('tx').addEventListener('input',e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):'';});
+function man(v){const m=Math.round(v/1e6)*100;return m>=10000?`약 ${(m/10000).toFixed(1).replace(/\.0$/,'')}억원`:`약 ${m.toLocaleString('ko-KR')}만원`;}
 $('up').addEventListener('submit',async e=>{
   e.preventDefault();$('err').textContent='';
   const miss=SLOTS.filter(s=>s.r&&!store[s.k].length).map(s=>s.t);
@@ -169,7 +176,7 @@ $('up').addEventListener('submit',async e=>{
   if(!$('ag').checked)return $('err').textContent='개인정보 수집·이용에 동의해 주세요.';
   const id=rid();
   const files=[];SLOTS.forEach(s=>store[s.k].forEach((f,i)=>files.push({slot:s.t,name:s.k+'_'+(i+1)+'_'+f.name,type:f.type,data:f.data.split(',')[1]})));
-  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:$('ms').value.trim(),result:q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:q.get('prev')||'',files,at:new Date().toISOString()};
+  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:q.get('prev')||'',files,at:new Date().toISOString()};
   $('go').disabled=true;$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
   try{
     if(ENDPOINT){
@@ -179,7 +186,11 @@ $('up').addEventListener('submit',async e=>{
       else{await formPost(txt);}
     }
     else{await new Promise(r=>setTimeout(r,900));$('demo').hidden=false;}
-    bar.style.width='100%';$('rid').textContent=id;$('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
+    bar.style.width='100%';$('rid').textContent=id;
+    const p4=$('ph').value.replace(/\D/g,'').slice(-4);try{localStorage.setItem('onse_j_last',JSON.stringify({id,p4}));}catch(x){}
+    $('st').href='status.html?id='+encodeURIComponent(id);
+    const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(paid>2300000?paid*0.85:paid);$('est').hidden=false;}
+    $('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
   }catch(x){$('err').textContent='보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 전화 주세요.';$('go').disabled=false;}
 });
 </script>
