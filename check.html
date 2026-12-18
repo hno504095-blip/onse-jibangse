@@ -49,6 +49,8 @@ footer{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px;font-siz
 </section>
 
 <div class="f">
+<label>어떤 감면을 확인할까요?
+<select id="kind"><option value="pop">인구감소지역 창업·사업장 신설(취득세 면제)</option><option value="sme">과밀억제권역 밖 창업중소기업(취득세 75% 감면)</option></select></label>
 <label>업종
 <select id="ind">
 <option value="n">요양원</option>
@@ -56,23 +58,27 @@ footer{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px;font-siz
 <option value="n">태양광 발전</option>
 <option value="n">야영장</option>
 <option value="h">관광숙박업</option>
+<option value="m">제조업</option>
+<option value="s">소프트웨어·IT</option>
 <option value="x">기타</option>
 </select></label>
 <label>부동산 취득 시기
 <select id="yr"><option value="26">2026년 이후</option><option value="25">2025년 이전</option></select></label>
-<label>사업장이 인구감소지역에 있나요?
+<label><span id="areaq">사업장이 인구감소지역에 있나요?</span>
 <select id="area"><option value="y">예</option><option value="u">모름</option><option value="n">아니오</option></select></label>
-<label>그 사업장은
+<label><span id="bizq">그 사업장은</span>
 <select id="biz"><option value="y">새로 시작한 사업장</option><option value="u">기존 사업장을 넓힌 것 / 모름</option></select></label>
+<label id="smew" hidden>창업한 날부터 언제 산 부동산인가요?
+<select id="sme"><option value="y">4년 안</option><option value="n">4년이 지나서</option><option value="u">모름</option></select></label>
 <label>납부한 취득세 (원)<input id="paid" inputmode="numeric" value="46,000,000"></label>
 </div>
 
 <ul>
 <li>예상 환급액은 대략적인 금액이며, 서류 확인 후 확정됩니다.</li>
-<li>수수료는 환급이 결정된 경우에만 환급금 내에서 받습니다. (착수금 없음, 전액 후불)</li>
+<li>수수료는 환급이 결정된 경우에만 환급금 내에서 받습니다. (착수금 없음, 전액 후불, 환급가산금 포함 금액 기준, 부가가치세 별도)</li>
 </ul>
 
-<div class="go"><a class="p" id="up" href="upload.html">서류 올리고 정확한 환급액 받기</a><a class="s" href="index.html#diag">세무사 상담 신청</a></div>
+<div class="go"><a class="p" id="up" href="upload.html">서류 올리고 정확한 환급액 받기</a><a class="s" href="index.html#diag">상담 신청</a></div>
 
 <footer>
 세무법인 온세 지방세 전담팀<br>상담 <a href="tel:01020507029">010-2050-7029</a> · 카카오톡 채널 '온세취득세'
@@ -85,12 +91,23 @@ const $=i=>document.getElementById(i);
 const num=s=>Number(String(s).replace(/[^\d]/g,''))||0;
 function man(v){const m=Math.round(v/1e6)*100;return m>=10000?`약 ${(m/10000).toFixed(1).replace(/\.0$/,'')}억원`:`약 ${m.toLocaleString('ko-KR')}만원`;}
 function calc(){
-  const ind=$('ind').value,yr=$('yr').value,area=$('area').value,biz=$('biz').value,paid=num($('paid').value);
-  let s;
-  if(ind==='x'||area==='n'||(ind==='n'&&yr==='25'))s='no';
-  else if(area==='u'||biz==='u'||(ind==='h'&&yr==='25'))s='chk';
-  else s='ok';
-  const refund=paid>2300000?paid*0.85:paid;
+  const kind=$('kind').value,ind=$('ind').value,yr=$('yr').value,area=$('area').value,biz=$('biz').value,sme=$('sme').value,paid=num($('paid').value);
+  $('areaq').textContent=kind==='sme'?'사업장이 수도권 과밀억제권역 밖인가요? (서울·수원·성남·고양 등이 아니면 예)':'사업장이 인구감소지역에 있나요?';
+  $('smew').hidden=kind!=='sme';
+  let s,refund;
+  if(kind==='sme'){
+    // 과밀억제권역 밖 창업중소기업: 75% 감면, 병원·요양원·태양광·야영장은 감면 업종이 아님
+    if(ind==='x'||ind==='n'||area==='n'||sme==='n')s='no';
+    else if(area==='u'||biz==='u'||sme==='u')s='chk';
+    else s='ok';
+    refund=paid*0.75;
+  }else{
+    if(ind==='x'||ind==='m'||ind==='s'||area==='n'||(ind==='n'&&yr==='25'))s='no';
+    else if(area==='u'||biz==='u'||(ind==='h'&&yr==='25'))s='chk';
+    else s='ok';
+    // 면제세액 200만원 넘으면 85%만 면제(최소납부세제)
+    refund=paid>2300000?paid*0.85:paid;
+  }
   $('res').className='res'+(s==='no'?' no':s==='chk'?' chk':'');
   $('verdict').textContent=s==='ok'?'환급 가능':s==='chk'?'검토 필요':'환급 어려움';
   $('amt').textContent=s==='no'?'':paid?`예상 환급액 ${man(refund)}`:'납부한 취득세를 넣으면 예상 환급액이 나옵니다';
