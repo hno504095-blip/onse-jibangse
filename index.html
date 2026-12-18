@@ -490,7 +490,7 @@ $('quiz').addEventListener('submit',e=>{
   go.addEventListener('click',()=>{const loc=[sel('q1a'),sel('q1b')].filter(Boolean).join(' ');if(loc&&!$('ad').value)$('ad').value=loc;
     const t='[자가진단 결과] '+m+' / 업종: '+(sel('q2')||'-')+' / 취득 시기: '+(sel('q3')||'-');if(!$('ms').value)$('ms').value=t;setTimeout(()=>$('nm').focus(),400);});
   if((g==='gA'||g==='gB')&&m!=='모든 질문에 답해 주세요'){const up=document.createElement('a');up.className='go up';
-    up.href='upload.html?'+new URLSearchParams({m,loc:[sel('q1a'),sel('q1b')].filter(Boolean).join(' '),job:b,yr:sel('q3'),prev:h}).toString();
+    up.href='upload.html?'+new URLSearchParams({m,loc:[sel('q1a'),sel('q1b')].filter(Boolean).join(' '),job:b,yr:sel('q3'),prev:h,k:(pop&&y>=2023&&POPJOB.includes(b))?'pop':'sme'}).toString();
     up.textContent='서류 올리고 예상 환급액 받기';up.title='서류를 지금 올리면 세무사가 검토해 예상 환급액을 알려드립니다';res.append(up);}
   if(g==='gA'||g==='gB'){const ck=document.createElement('a');ck.className='go';ck.href='check.html';ck.textContent='예상 환급액 보기';res.append(ck);}
   const row=document.createElement('div');row.className='gorow';row.append(...res.querySelectorAll('.go'),go);

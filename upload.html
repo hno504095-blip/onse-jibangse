@@ -189,7 +189,7 @@ $('up').addEventListener('submit',async e=>{
     bar.style.width='100%';$('rid').textContent=id;
     const p4=$('ph').value.replace(/\D/g,'').slice(-4);try{localStorage.setItem('onse_j_last',JSON.stringify({id,p4}));}catch(x){}
     $('st').href='status.html?id='+encodeURIComponent(id);
-    const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(paid>2300000?paid*0.85:paid);$('est').hidden=false;}
+    const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(q.get('k')==='sme'?paid*0.75:(paid>2300000?paid*0.85:paid)*0.8);$('est').hidden=false;}
     $('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
   }catch(x){$('err').textContent='보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 전화 주세요.';$('go').disabled=false;}
 });
