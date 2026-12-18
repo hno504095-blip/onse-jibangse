@@ -102,12 +102,13 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==b.dataset.k);
 });
+const jsonp=p=>new Promise((ok,no)=>{const cb='onseCb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');const t=setTimeout(()=>{delete window[cb];s.remove();no(new Error('timeout'))},15000);window[cb]=d=>{clearTimeout(t);delete window[cb];s.remove();ok(d)};s.onerror=()=>{clearTimeout(t);delete window[cb];s.remove();no(new Error('load'))};s.src=ENDPOINT+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s)});
 async function send(v,msg){
   $('er').textContent='';
   if(!demo&&(!/^J\d{6}-[A-Z0-9]{4}$/.test(ID)||P4.length!==4)){$('er').textContent='접수번호가 없습니다. 내 진행 확인 화면에서 다시 들어와 주세요.';return}
   $('done').disabled=$('paper').disabled=true;
   try{
-    if(!demo){const r=await fetch(ENDPOINT+'?'+new URLSearchParams({act:'req',id:ID,p4:P4,v}),{cache:'no-store'}).then(r=>r.json());if(!r.ok)throw 0;}
+    if(!demo){const q={act:'req',id:ID,p4:P4,v};const r=await fetch(ENDPOINT+'?'+new URLSearchParams(q),{cache:'no-store'}).then(r=>r.json()).catch(()=>jsonp(q));if(!r.ok)throw 0;}
     $('done').hidden=$('paper').hidden=$('papernote').hidden=true;$('okmsg').style.display='block';$('okmsg').textContent=msg;
   }catch(e){$('done').disabled=$('paper').disabled=false;$('er').textContent='보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 010-2050-7029로 전화 주세요.';}
 }

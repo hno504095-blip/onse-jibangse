@@ -74,7 +74,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"
 const q=new URLSearchParams(location.search);let last={};try{last=JSON.parse(localStorage.getItem('onse_j_last')||'{}')}catch(e){}
 $('id').value=q.get('id')||last.id||'';if(last.id&&last.id===$('id').value)$('p4').value=last.p4||'';
 let ID,P4,demo=false,dm={stage:'검토 중'};
-const api=p=>fetch(ENDPOINT+'?'+new URLSearchParams(p),{cache:'no-store'}).then(r=>r.json());
+const jsonp=p=>new Promise((ok,no)=>{const cb='onseCb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');const t=setTimeout(()=>{delete window[cb];s.remove();no(new Error('timeout'))},15000);window[cb]=d=>{clearTimeout(t);delete window[cb];s.remove();ok(d)};s.onerror=()=>{clearTimeout(t);delete window[cb];s.remove();no(new Error('load'))};s.src=ENDPOINT+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s)});
+const api=p=>fetch(ENDPOINT+'?'+new URLSearchParams(p),{cache:'no-store'}).then(r=>r.json()).catch(()=>jsonp(p));
 $('go').onclick=async()=>{ID=$('id').value.trim().toUpperCase();P4=$('p4').value.replace(/\D/g,'');$('er').textContent='';
   if(!ID||P4.length!==4){$('er').textContent='접수번호와 휴대폰 뒤 4자리를 넣어 주세요.';return}
   demo=/^DEMO/.test(ID);if(demo){show({ok:true,stage:dm.stage,refund:'약 3,900만원',name:'홍길동'});return}
