@@ -80,22 +80,20 @@ $('go').onclick=async()=>{ID=$('id').value.trim().toUpperCase();P4=$('p4').value
   $('go').disabled=true;
   try{const r=await api({act:'status',id:ID,p4:P4});$('go').disabled=false;
     if(r.ok&&r.stage)show(r);
-    else if(r.ok&&r.ping)show({ok:true,stage:'검토 중',pending:true});
     else $('er').textContent=r.error||'찾지 못했습니다. 접수번호를 다시 확인해 주세요.';
-  }catch(e){$('go').disabled=false;show({ok:true,stage:'검토 중',pending:true});}
+  }catch(e){$('go').disabled=false;$('er').textContent='지금은 진행 상황을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주시거나 010-2050-7029로 전화 주세요.';}
 };
 function show(r){
   $('login').hidden=true;const o=$('out');o.hidden=false;
   const st0=STAGE[r.stage]!=null?r.stage:'검토 중',n=STAGE[st0],st=SHOW[st0]||st0;
   let msg=(T[st]||'').replace('〔환급액〕',r.refund||'(담당자가 전화로 알려 드림)');
-  if(r.pending)msg='접수번호 '+ID+'로 잘 받았습니다. 담당 세무사가 확인하고 영업일 1일 안에 검토 결과를 이 화면에 올려 드립니다. 접수번호를 적어 두셨다가 다시 들어와 확인해 주세요.';
   let h='';
   if(demo)h+='<div class="demo"><b>체험 화면</b> · 실제로는 담당자가 접수대장의 단계를 바꾸면 이 화면이 바뀝니다.<br>'+Object.keys(T).map(s=>'<button type="button" data-s="'+s+'">'+s+'</button>').join('')+'</div>';
   h+='<div class="card"><p class="note" style="margin:0">접수번호 <b>'+esc(ID)+'</b>'+(r.name?' · '+esc(r.name)+'님':'')+'</p></div>';
   if(r.note)h+='<div class="card"><h2>담당자가 남긴 말</h2><div class="msg">'+esc(r.note)+'</div></div>';
   h+='<div class="card"><h2>지금 단계: '+esc(st)+'</h2><div class="msg">'+esc(msg)+'</div>';
   if(st==='검토 완료')h+=r.req==='맡길게요'?'<p><b>"맡길게요" 잘 받았습니다.</b> 아래에서 바로 서명하시면 됩니다.</p><a class="b" href="sign.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">서명하기</a>':'<button class="b" id="acc" type="button">맡길게요</button>';
-  if(st==='검토 중'&&!demo&&!r.pending)h+='<a class="b sec" href="upload.html?id='+encodeURIComponent(ID)+'&add=1">빠진 서류 더 올리기</a>';
+  if(st==='검토 중'&&!demo)h+='<a class="b sec" href="upload.html?id='+encodeURIComponent(ID)+'&add=1">빠진 서류 더 올리기</a>';
   if(st==='서명 대기')h+='<a class="b" href="sign.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">서명하기</a>';
   h+='<a class="b sec" href="tel:01020507029">전화로 묻기</a></div>';
   if(st!=='진행 어려움')h+='<div class="card"><h2>전체 순서</h2><ol class="steps">'+FLOW.map((s,i)=>'<li class="'+(i===n?'on':i<n?'done':'')+'"><i>'+(i<n?'✓':i+1)+'</i><span>'+s+'</span></li>').join('')+'</ol></div>';

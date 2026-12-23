@@ -521,17 +521,25 @@ const formPost=txt=>new Promise(ok=>{const n='ask'+Date.now(),f=document.createE
   const fm=document.createElement('form');fm.method='POST';fm.action=ENDPOINT;fm.target=n;fm.style.display='none';
   const i=document.createElement('input');i.type='hidden';i.name='payload';i.value=txt;fm.appendChild(i);document.body.appendChild(fm);
   let d=false;const fin=()=>{if(!d){d=true;ok();}};f.onload=fin;setTimeout(fin,20000);fm.submit();});
-$('askf').addEventListener('submit',async e=>{e.preventDefault();$('askerr').textContent='';
-  const btn=$('askf').querySelector('button[type=submit]');btn.disabled=true;
+/* 보낸 뒤 진행 확인 주소로 접수번호가 실제로 있는지 봄. 'y' 있음, 'n' 없음, '?' 확인 못 함 */
+const jsonp=p=>new Promise((ok,no)=>{const cb='onseCb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),end=()=>{clearTimeout(t);window[cb]=()=>{};s.remove();};const t=setTimeout(()=>{end();no();},15000);window[cb]=d=>{end();ok(d);};s.onerror=()=>{end();no();};s.src=ENDPOINT+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s);});
+async function got(id,p4,n){let r='?';for(let i=0;i<n;i++){if(i)await new Promise(w=>setTimeout(w,3000));try{const d=await jsonp({act:'status',id,p4});if(d&&d.ok&&d.stage)return 'y';if(d&&d.ok===false)r='n';}catch(e){}}return r;}
+let AID='',atried=false;
+$('askf').addEventListener('submit',async e=>{e.preventDefault();$('ok').style.display='none';$('askerr').textContent='';
+  if($('ph').value.replace(/\D/g,'').length<8)return $('askerr').textContent='연락처를 확인해 주세요.';
+  const btn=$('askf').querySelector('button[type=submit]'),bt=btn.textContent;btn.disabled=true;btn.textContent='보내는 중입니다. 잠시만 기다려 주세요';
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const body={id:'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''),
-    name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[$('tm').value?'통화 희망 '+$('tm').value:'',$('ms').value.trim()].filter(Boolean).join(' / '),result:'[홈페이지 상담 신청]',loc:$('ad').value.trim(),job:'',yr:'',prev:'',files:[],at:d.toISOString()};
-  try{const txt=JSON.stringify(body);let r=null;
-    try{r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});}catch(x){r=null;}
-    if(r){const j=await r.json();if(!j.ok)throw 0;}else{await formPost(txt);}
-    $('ok').style.display='block';$('askf').reset();
-  }catch(x){$('askerr').textContent='보내지 못했습니다. 010-2050-7029로 전화 주세요.';}
-  btn.disabled=false;});
+  AID=AID||'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  const body={id:AID,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[$('tm').value?'통화 희망 '+$('tm').value:'',$('ms').value.trim()].filter(Boolean).join(' / '),result:'[홈페이지 상담 신청]',loc:$('ad').value.trim(),job:'',yr:'',prev:'',files:[],at:d.toISOString()};
+  try{const txt=JSON.stringify(body),p4=body.phone.replace(/\D/g,'').slice(-4);let j=null,done=atried&&await got(AID,p4,1)==='y';atried=true;
+    if(!done){
+      try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});j=await r.json();}catch(x){j=null;}
+      if(j&&!j.ok)throw 0;
+      if(!j&&await got(AID,p4,1)!=='y'){await formPost(txt);if(await got(AID,p4,4)!=='y')throw 0;}
+    }
+    AID='';atried=false;$('ok').style.display='block';$('askf').reset();
+  }catch(x){$('askerr').textContent='접수를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주시거나 010-2050-7029로 전화 주세요.';}
+  btn.disabled=false;btn.textContent=bt;});
 }
 </script>
 </body>

@@ -128,7 +128,11 @@ function formPost(txt){return new Promise(res=>{
   const i=document.createElement('input');i.type='hidden';i.name='payload';i.value=txt;fm.appendChild(i);document.body.appendChild(fm);
   let done=false;const fin=()=>{if(!done){done=true;res();}};f.onload=fin;setTimeout(fin,60000);fm.submit();
 });}
+/* 보낸 뒤 진행 확인 주소로 접수번호가 실제로 있는지 봄. 'y' 있음, 'n' 없음, '?' 확인 못 함 */
+const jsonp=p=>new Promise((ok,no)=>{const cb='onseCb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),end=()=>{clearTimeout(t);window[cb]=()=>{};s.remove();};const t=setTimeout(()=>{end();no();},15000);window[cb]=d=>{end();ok(d);};s.onerror=()=>{end();no();};s.src=ENDPOINT+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s);});
+async function got(id,p4,n){let r='?';for(let i=0;i<n;i++){if(i)await new Promise(w=>setTimeout(w,3000));try{const d=await jsonp({act:'status',id,p4});if(d&&d.ok&&d.stage)return 'y';if(d&&d.ok===false)r='n';}catch(e){}}return r;}
 const $=id=>document.getElementById(id);
+let RID='',tried=false;const NOCHK={};
 const q=new URLSearchParams(location.search);
 const JOB={med:'병원·의원',care:'요양원·실버타운',camp:'야영장·캠핑장',solar:'태양광 발전',hotel:'호텔·콘도',resort:'휴양업',tpen:'관광펜션·한옥체험',pen:'일반 펜션',mfg:'제조업',it:'소프트웨어·IT',oth:'기타'};
 const LIC={med:'의료기관 개설신고증(허가증)',care:'노인의료·주거복지시설 신고증',camp:'야영장업 등록증',solar:'발전사업 허가증 또는 사용 전 검사 확인증',hotel:'관광숙박업 등록증',resort:'관광객이용시설업 등록증',tpen:'관광펜션업 지정서 또는 한옥체험업 지정증'};
@@ -224,27 +228,33 @@ $('up').addEventListener('submit',async e=>{
   if(jt&&!/^(\d{1,5}\/\d{1,5}|\d{1,2}(\.\d+)?%)$/.test(sh))return no('본인 지분을 1/2이나 50%처럼 적어 주세요.',$('sh'));
   if(CO&&!$('pv').value)return no('전에 하던 사업이 있는지 골라 주세요.',$('pv'));
   if(!$('ag').checked)return no('개인정보 수집·이용에 동의해 주세요.',$('ag').closest('label'));
-  const id=ADD||rid();
+  const id=ADD||(RID=RID||rid()),p4=$('ph').value.replace(/\D/g,'').slice(-4); // 다시 보내도 같은 접수번호
   const files=[];SLOTS.forEach(s=>store[s.k].forEach((f,i)=>files.push({slot:s.t,name:s.k+'_'+(i+1)+'_'+f.name,type:f.type,data:f.data.split(',')[1]})));
   const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[...(ADD?[]:[jt?'공동명의 지분 '+sh+(CO?' 함께 접수 '+CO:''):'',CO?'':PJ,FB]),num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:ADD?'[서류 추가]':q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:CO?$('pv').value:q.get('prev')||'',files,at:new Date().toISOString()};
-  $('go').disabled=true;$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
+  $('go').disabled=true;$('go').textContent='보내는 중입니다. 잠시만 기다려 주세요';$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
   try{
     if(ENDPOINT){
-      const txt=JSON.stringify(body);let r=null;
-      try{r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});}catch(e){r=null;}
-      if(r){const j=await r.json();if(!j.ok)throw j.error||'전송 실패';}
-      else{await formPost(txt);}
+      const txt=JSON.stringify(body);let j=null,done=tried&&!ADD&&await got(id,p4,1)==='y';tried=true;
+      if(!done){
+        try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});j=await r.json();}catch(e){j=null;}
+        if(j&&!j.ok)throw j.error||'전송 실패';
+        if(!j){ // 답을 읽지 못함: 이미 들어갔는지 먼저 보고, 없으면 다른 길로 보낸 뒤 확인될 때만 접수로 봄
+          bar.style.width='60%';
+          if(ADD||await got(id,p4,1)!=='y'){await formPost(txt);if(ADD||await got(id,p4,4)!=='y')throw NOCHK;}
+        }
+      }
     }
     else{await new Promise(r=>setTimeout(r,900));$('demo').hidden=false;}
     bar.style.width='100%';$('rid').textContent=id;
-    const p4=$('ph').value.replace(/\D/g,'').slice(-4);try{localStorage.setItem('onse_j_last',JSON.stringify({id,p4}));}catch(x){}
+    try{localStorage.setItem('onse_j_last',JSON.stringify({id,p4}));}catch(x){}
     $('st').href='status.html?id='+encodeURIComponent(id);
     const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&q.get('k')&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(q.get('k')==='sme'?paid*0.75:(paid>2300000?paid*0.85:paid)*0.8);$('est').hidden=false;}
     if(ADD){const o=$('ok');o.firstChild.textContent='서류를 더 받았습니다. 접수번호 ';o.querySelector('ol').hidden=true;}
     if(jt&&!CO){const u=new URLSearchParams();['m','loc','job','yr','k','fb'].forEach(k=>q.get(k)&&u.set(k,q.get(k)));u.set('co',id);$('con').href='upload.html?'+u;$('cob').hidden=false;}
     try{sessionStorage.removeItem(KK);sessionStorage.removeItem('onse_paid');}catch(x){}
     $('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
-  }catch(x){$('err').textContent='보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 전화 주세요.';$('go').disabled=false;}
+  }catch(x){$('err').innerHTML=(x!==NOCHK?'보내지 못했습니다. 고르신 서류는 그대로 있으니 잠시 뒤 다시 눌러 주세요.':ADD?'서류를 보냈지만 잘 들어왔는지 확인하지 못했습니다. ':'아직 접수를 확인하지 못했습니다. 고르신 서류는 그대로 있으니 잠시 뒤 다시 눌러 주세요.')+(x===NOCHK&&ADD?'':' 계속 안 되면 ')+'<a href="tel:01020507029">010-2050-7029</a>로 전화 주'+(x===NOCHK&&ADD?'시면 바로 확인해 드리겠습니다.':'세요.');
+    $('bar').style.display='none';$('go').textContent='다시 보내기';$('go').disabled=false;}
 });
 </script>
 </body>
