@@ -82,9 +82,9 @@ h2{font-size:20px;margin:30px 0 10px}
   <div><label for="ph">휴대폰 번호</label><input id="ph" required inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
   <div><label for="own">부동산 명의</label><select id="own"><option value="">선택해 주세요</option><option value="1">단독 명의</option><option value="2">공동 명의(부부 등)</option></select></div>
   <div id="shb" hidden><label for="sh">본인 지분</label><input id="sh" placeholder="예: 1/2"></div>
-  <p class="full co" id="cot" hidden>공동 명의는 한 분씩 따로 접수합니다. 이번에는 본인 것만 올려 주세요. 보내신 뒤에 다른 명의자 접수로 이어집니다.</p>
+  <p class="full co" id="cot" hidden>공동 명의는 한 분씩 따로 접수합니다. 이번에는 본인 것만 올려 주세요. 취득세도 본인 이름으로 낸 금액만 적어 주세요. 보내신 뒤에 다른 명의자 접수로 이어집니다.</p>
   <div class="full" id="pvb" hidden><label for="pv">본인이 전에 하던 사업 <span style="font-weight:400;color:var(--soft)">(임대업·민박 포함)</span></label><select id="pv"><option value="">선택해 주세요</option><option value="n">없음</option><option value="y">있음</option></select></div>
-  <div class="full"><label for="tx">납부한 취득세 <span style="font-weight:400;color:var(--soft)">(선택, 넣으시면 예상 환급액을 바로 보여 드립니다)</span></label><input id="tx" inputmode="numeric" placeholder="예: 46,000,000"></div>
+  <div class="full"><label for="tx">본인 이름으로 낸 취득세 <span style="font-weight:400;color:var(--soft)">(선택<span id="txh">, 넣으시면 대략적인 예상 환급액을 보여 드립니다</span>)</span></label><input id="tx" inputmode="numeric" placeholder="예: 46,000,000"></div>
   <div class="full"><label for="ms">더 알려주실 내용 <span style="font-weight:400;color:var(--soft)">(선택)</span></label><textarea id="ms" rows="3" placeholder="예: 2026년 5월에 캠핑장 부지를 샀고, 야영장업 등록은 7월에 했습니다."></textarea></div>
 </div>
 <div class="agree">
@@ -191,6 +191,8 @@ function draw(k){
 function rid(){const d=new Date(),p=n=>String(n).padStart(2,'0');const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return 'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+s;}
 const PJN={same:'같은 업종',rent:'임대업',lodge:'민박·모텔',diff:'그 밖의 업종'},PJ=(q.get('pj')||'').split('.').map(x=>PJN[x]).filter(Boolean).map((x,i)=>(i?'':'전 사업 업종 ')+x).join(', '),FB={chg:'처음 등록 업종 다름',u:'처음 등록 업종 모름',ok:'처음 등록 업종 같음'}[q.get('fb')]||'';
 const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
+if(!q.get('k'))$('txh').hidden=true;
+try{const v=!ADD&&!CO&&sessionStorage.getItem('onse_paid');if(v)$('tx').value=v;}catch(e){}
 $('tx').addEventListener('input',e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):'';});
 function man(v){const m=Math.round(v/1e6)*100;return m>=10000?`약 ${(m/10000).toFixed(1).replace(/\.0$/,'')}억원`:`약 ${m.toLocaleString('ko-KR')}만원`;}
 $('up').addEventListener('submit',async e=>{
@@ -219,7 +221,7 @@ $('up').addEventListener('submit',async e=>{
     bar.style.width='100%';$('rid').textContent=id;
     const p4=$('ph').value.replace(/\D/g,'').slice(-4);try{localStorage.setItem('onse_j_last',JSON.stringify({id,p4}));}catch(x){}
     $('st').href='status.html?id='+encodeURIComponent(id);
-    const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(q.get('k')==='sme'?paid*0.75:(paid>2300000?paid*0.85:paid)*0.8);$('est').hidden=false;}
+    const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&q.get('k')&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(q.get('k')==='sme'?paid*0.75:(paid>2300000?paid*0.85:paid)*0.8);$('est').hidden=false;}
     if(ADD){const o=$('ok');o.firstChild.textContent='서류를 더 받았습니다. 접수번호 ';o.querySelector('ol').hidden=true;}
     if(jt&&!CO){const u=new URLSearchParams();['m','loc','job','yr','k','fb'].forEach(k=>q.get(k)&&u.set(k,q.get(k)));u.set('co',id);$('con').href='upload.html?'+u;$('cob').hidden=false;}
     $('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});

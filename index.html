@@ -465,7 +465,7 @@ $('quiz').addEventListener('submit',e=>{
   let g,m,d;
   const pop=area==='P'||area==='PO'||(area==='PN'&&yk==='26b');
   const capOut=pa==='G'||pa==='O';
-  if(!area||!b||!yk||!h||!t||!fb||(h==='y'&&(!pa||!ps||!pj.length))){g='gB';m='모든 질문에 답해 주세요';d='답하지 않은 질문이 있습니다.';}
+  if(!area||!b||!yk||!h||!t||!fb||(h==='y'&&(!pa||!ps||!pj.length))){g='gB';m='모든 질문에 답해 주세요';d='답하지 않은 질문: '+[[area,'①'],[b,'②'],[yk,'③'],[h&&fb&&(h!=='y'||(pa&&ps&&pj.length)),'④'],[t,'⑤']].filter(x=>!x[0]).map(x=>x[1]).join(' ');}
   else if(t==='y'&&b==='care'&&pop&&y>=2026){g='gB';m='확인이 필요합니다';d='요양원은 취득세를 일부만 감면받은 경우 더 감면받을 여지가 있습니다. 납부확인서를 보내주시면 확인해 드립니다.';}
   else if(t==='y'){g='gC';m='이미 감면을 받으셨습니다';d='추가로 받을 수 있는 감면(재산세 등)이 있는지는 상담으로 확인해 드립니다.';}
   else if(yk==='old'){g='gC';m='경정청구 기한이 지났을 수 있습니다';d='취득세 신고기한이 지난 지 5년이 넘으면 경정청구가 어렵습니다. 정확한 날짜로 확인해 드립니다.';}
@@ -500,12 +500,16 @@ $('quiz').addEventListener('submit',e=>{
   if((g==='gA'||g==='gB')&&m!=='모든 질문에 답해 주세요'){const up=document.createElement('a');up.className='go up';
     up.href='upload.html?'+new URLSearchParams({m,loc:[sel('q1a'),sel('q1b')].filter(Boolean).join(' '),job:b,yr:sel('q3'),prev:h,...(h==='y'?{pj:pj.join('.')}:{}),fb,k:(pop&&y>=2023&&POPJOB.includes(b))?'pop':'sme'}).toString();
     up.textContent='서류 올리고 예상 환급액 받기';up.title='서류를 지금 올리면 세무사가 검토해 예상 환급액을 알려드립니다';res.append(up);}
-  if(g==='gA'||g==='gB'){const ck=document.createElement('a');ck.className='go';ck.href='check.html';ck.textContent='예상 환급액 보기';res.append(ck);}
+  if((g==='gA'||g==='gB')&&m!=='모든 질문에 답해 주세요'){const ck=document.createElement('a');ck.className='go';ck.href=res.querySelector('.go.up')?res.querySelector('.go.up').href.replace('upload.html','check.html'):'check.html';ck.textContent='예상 환급액 보기';res.append(ck);}
   const row=document.createElement('div');row.className='gorow';row.append(...res.querySelectorAll('.go'),go);
   const hint=document.createElement('small');hint.className='gohint';hint.textContent=row.querySelector('.go.up')?'서류가 있으면 왼쪽(가장 빠름), 서류 없이 먼저 이야기해 보시려면 오른쪽을 누르세요.':'지방세 전담팀이 연락드립니다.';
-  res.append(row,hint);
+  if(m!=='모든 질문에 답해 주세요')res.append(row,hint);
   if(m!=='모든 질문에 답해 주세요'){$('ask').hidden=false;const loc=[sel('q1a'),sel('q1b')].filter(Boolean).join(' ');if(loc)$('ad').value=loc;$('ms').value='[자가진단 결과] '+m+' / 업종: '+(sel('q2')||'-')+' / 취득 시기: '+(sel('q3')||'-');}
 });
+/* 자가진단 답을 이 창에만 기억해, 다른 화면에 다녀와도 다시 고르지 않게 함 */
+const QS=['q1a','q1b','q2','q3','q4','q4a','q4b','q4c','q4e','q5'];
+$('quiz').addEventListener('submit',()=>{try{sessionStorage.setItem('onse_quiz',JSON.stringify({s:QS.map(i=>$(i).selectedIndex),c:[...document.querySelectorAll('#q4d input')].map(x=>x.checked)}))}catch(e){}});
+try{const o=JSON.parse(sessionStorage.getItem('onse_quiz')||'null');if(o){QS.forEach((i,n)=>{const e=$(i);if(o.s[n]>=0&&o.s[n]<e.options.length){e.selectedIndex=o.s[n];e.dispatchEvent(new Event('change'));}});document.querySelectorAll('#q4d input').forEach((x,n)=>x.checked=!!o.c[n]);$('quiz').requestSubmit();}}catch(e){}
 const ENDPOINT='https://script.google.com/macros/s/AKfycbwB-4mqhGx9A7lItbtxX0o5le235HhVpUbwo0EiDSLFLg2E6FKolTBzSJH_WNynlSZp/exec';
 const formPost=txt=>new Promise(ok=>{const n='ask'+Date.now(),f=document.createElement('iframe');f.name=n;f.style.display='none';document.body.appendChild(f);
   const fm=document.createElement('form');fm.method='POST';fm.action=ENDPOINT;fm.target=n;fm.style.display='none';
