@@ -97,6 +97,7 @@ function show(r){
   if(r.note)h+='<div class="card"><h2>담당자가 남긴 말</h2><div class="msg">'+esc(r.note)+'</div></div>';
   h+='<div class="card"><h2>지금 단계: '+esc(st)+'</h2><div class="msg">'+esc(msg)+'</div>';
   if(st==='검토 완료')h+=r.req==='맡길게요'?'<p><b>"맡길게요" 잘 받았습니다.</b> 아래에서 바로 서명하시면 됩니다.</p><a class="b" href="sign.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">서명하기</a>':'<button class="b" id="acc" type="button">맡길게요</button>';
+  if(st==='검토 중'&&!demo&&!r.pending)h+='<a class="b sec" href="upload.html?id='+encodeURIComponent(ID)+'&add=1">빠진 서류 더 올리기</a>';
   if(st==='서명 대기')h+='<a class="b" href="sign.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">서명하기</a>';
   if(st==='위택스 동의')h+=/위택스 동의 완료|서면 진행/.test(r.req||'')?'<p><b>"'+esc(r.req)+'" 잘 받았습니다.</b> 확인되는 대로 접수를 진행합니다.</p>':'<a class="b" href="wetax.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">위택스 동의 방법</a>';
   if(st==='위임 요청 중')h+='<a class="b sec" href="wetax.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">위택스 동의 방법 미리 보기</a>';

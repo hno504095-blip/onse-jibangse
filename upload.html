@@ -128,9 +128,18 @@ const SLOTS=[
  {k:'biz',t:'사업자등록증',r:1,d:'부동산을 쓰는 사업장의 사업자등록증입니다.'},
  {k:'lic',t:LIC[job]||'영업 등록증·허가증',r:!!LIC[job],d:'업종 감면은 이 서류의 등록일과 업종으로 판단합니다.'},
  {k:'prop',t:'등기사항증명서 또는 건축물대장',r:0,d:'있으시면 올려 주세요. 없으면 저희가 확인합니다.'},
- {k:'hist',t:'사업자등록증명(전 사업 이력)',r:q.get('prev')==='y',d:'예전에 사업을 하신 적이 있으면 올려 주세요. 홈택스나 정부24에서 PDF로 받으실 수 있습니다.'},
+ {k:'hist',t:'총사업자등록내역',r:0,d:'정확한 검토에 필요한 서류입니다. <a href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스</a>나 손택스에 로그인해 사실증명 중 총사업자등록내역을 신청하시면 받으실 수 있습니다. 발급에 시간이 걸리면 다른 서류를 먼저 보내고 나중에 올리셔도 됩니다.'},
  {k:'etc',t:'그 밖의 서류',r:0,d:'계약서, 지자체 안내문 등 참고가 될 만한 것이 있으면 올려 주세요.'}
 ];
+/* 접수한 뒤 빠진 서류를 같은 접수번호로 더 올리기: upload.html?id=J…&add=1 */
+const ADD=q.get('add')==='1'&&/^J\d{6}-[A-Z0-9]{4}$/.test((q.get('id')||'').toUpperCase())?q.get('id').toUpperCase():'';
+if(ADD){
+  SLOTS.forEach(s=>s.r=0);SLOTS.unshift(SLOTS.splice(SLOTS.findIndex(s=>s.k==='hist'),1)[0]);
+  SLOTS[0].d=SLOTS[0].d.replace(/ 발급에 시간이.*$/,'');
+  document.querySelector('h1').textContent='빠진 서류 더 올리기';
+  document.querySelector('.lead').textContent='접수번호 '+ADD+'에 더할 서류만 올려 주세요. 처음 접수하실 때 적은 휴대폰 번호를 그대로 적어 주세요.';
+  ['tx','ms'].forEach(i=>$(i).parentElement.hidden=true);
+}
 const store={};
 if(q.get('m')){const s=$('sum');s.hidden=false;s.innerHTML='';const b=document.createElement('b');b.textContent='자가진단 결과 : '+q.get('m');const t=document.createElement('span');t.textContent=[q.get('loc'),JOB[job],q.get('yr')].filter(Boolean).join(' · ');s.append(b,t);}
 const host=$('slots');
@@ -172,11 +181,12 @@ $('up').addEventListener('submit',async e=>{
   e.preventDefault();$('err').textContent='';
   const miss=SLOTS.filter(s=>s.r&&!store[s.k].length).map(s=>s.t);
   if(miss.length)return $('err').textContent='꼭 필요한 서류가 빠졌습니다: '+miss.join(', ');
+  if(ADD&&!SLOTS.some(s=>store[s.k].length))return $('err').textContent='올릴 서류를 하나 이상 골라 주세요.';
   if(!$('nm').value.trim()||!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test($('ph').value.trim()))return $('err').textContent='성함과 휴대폰 번호를 확인해 주세요.';
   if(!$('ag').checked)return $('err').textContent='개인정보 수집·이용에 동의해 주세요.';
-  const id=rid();
+  const id=ADD||rid();
   const files=[];SLOTS.forEach(s=>store[s.k].forEach((f,i)=>files.push({slot:s.t,name:s.k+'_'+(i+1)+'_'+f.name,type:f.type,data:f.data.split(',')[1]})));
-  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:q.get('prev')||'',files,at:new Date().toISOString()};
+  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:ADD?'[서류 추가]':q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:q.get('prev')||'',files,at:new Date().toISOString()};
   $('go').disabled=true;$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
   try{
     if(ENDPOINT){
@@ -190,6 +200,7 @@ $('up').addEventListener('submit',async e=>{
     const p4=$('ph').value.replace(/\D/g,'').slice(-4);try{localStorage.setItem('onse_j_last',JSON.stringify({id,p4}));}catch(x){}
     $('st').href='status.html?id='+encodeURIComponent(id);
     const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(q.get('k')==='sme'?paid*0.75:(paid>2300000?paid*0.85:paid)*0.8);$('est').hidden=false;}
+    if(ADD){const o=$('ok');o.firstChild.textContent='서류를 더 받았습니다. 접수번호 ';o.querySelector('ol').hidden=true;}
     $('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
   }catch(x){$('err').textContent='보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 전화 주세요.';$('go').disabled=false;}
 });
