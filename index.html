@@ -23,6 +23,8 @@ a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto}
 header{position:sticky;top:0;z-index:5;background:rgba(0,40,34,.92);backdrop-filter:blur(6px);color:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px);flex-wrap:wrap}
 header b{font-size:17px}
+.mb{display:none;font:inherit;font-size:15px;font-weight:700;color:#fff;background:none;border:1.5px solid #ffffff80;border-radius:8px;padding:8px 14px;min-height:42px;cursor:pointer}
+@media(max-width:900px){header .mb{display:block}header nav{display:none;flex-basis:100%;gap:0 18px}header nav.on{display:flex}header nav a{padding:9px 0}}
 nav{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
 nav a{text-decoration:none;opacity:.9}nav a:hover{opacity:1;text-decoration:underline}
 .hero{position:relative;color:#fff;background:#0b3a30 url(hero.jpg) center 60%/cover no-repeat;padding-block:clamp(48px,7vw,100px);min-height:min(80vh,700px)}
@@ -167,7 +169,8 @@ footer p{margin:4px 0}
 <body>
 <header>
   <b>세무법인 온세 지방세 전담팀</b>
-  <nav aria-label="주요 메뉴"><a href="#areas">감면 대상</a><a href="#hard">어려운 경우</a><a href="#diag">자가진단·상담 신청</a><a href="check.html">예상 환급액</a><a href="#steps">진행 절차</a><a href="#fee">수수료</a><a href="#rep">세무사 소개</a><a href="#faq">자주 묻는 질문</a><a href="status.html">내 진행 확인</a></nav>
+  <button class="mb" id="mb" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
+  <nav aria-label="주요 메뉴" id="nav"><a href="#areas">감면 대상</a><a href="#hard">어려운 경우</a><a href="#diag">자가진단·상담 신청</a><a href="check.html">예상 환급액</a><a href="#steps">진행 절차</a><a href="#fee">수수료</a><a href="#rep">세무사 소개</a><a href="#faq">자주 묻는 질문</a><a href="status.html">내 진행 확인</a></nav>
 </header>
 
 <section class="hero band">
@@ -192,7 +195,7 @@ footer p{margin:4px 0}
 <section class="band" id="areas">
   <div class="wrap">
     <h2 class="t">이런 경우 환급 가능성이 있습니다</h2>
-    <p class="lead">아래 두 경우에 감면을 받지 못하고 취득세를 전부 낸 경우입니다. 법정신고기한이 지난 후 5년 안이면 경정청구로 돌려받을 수 있습니다.</p>
+    <p class="lead">아래 두 경우에 감면을 받지 못하고 취득세를 전부 낸 경우입니다. 법정신고기한이 지난 후 5년 안이면 경정청구(더 낸 세금을 돌려달라는 신청)로 돌려받을 수 있습니다.</p>
     <div class="areas">
       <article><h3>인구감소지역 창업·사업장 신설</h3><div class="rate">취득세 면제</div>
         <ul><li>인구감소지역 92곳(2026. 10. 20. 재지정)에서 창업하거나 사업장을 새로 낸 경우</li><li>2026년 취득분부터 병원·요양원·캠핑장·태양광 발전·호텔·관광펜션 등으로 업종이 넓어짐</li><li>다른 곳에서 이미 사업을 하던 분도 새 사업장이면 대상이 될 수 있음</li><li>재산세 5년 면제, 그 다음 3년 50% 경감</li><li>영광군, 부산 동구, 대구 서구는 기존 지정이 유지되어 함께 확인해 드림</li><li>면제 대상이라도 세액이 크면 일부는 내야 함</li></ul></article>
@@ -329,11 +332,12 @@ footer p{margin:4px 0}
       <div><label for="nm">성함 또는 상호</label><input id="nm" required autocomplete="name"></div>
       <div><label for="ph">연락처</label><input id="ph" required inputmode="tel" autocomplete="tel"></div>
       <div><label for="ad">부동산 소재지(시·군·구)</label><input id="ad"></div>
+      <div><label for="tm">통화하기 좋은 시간 <span style="font-weight:400">(평일)</span></label><select id="tm"><option value="">아무 때나</option><option>오전(9시~12시)</option><option>오후(1시~4시)</option><option>늦은 오후(4시~6시)</option></select></div>
       <div><label for="ms">문의 내용</label><textarea id="ms" rows="4"></textarea></div>
       <label class="agree"><input type="checkbox" id="ag" required><span>개인정보 수집·이용에 동의합니다. 수집 항목 : 성함, 연락처, 소재지 / 목적 : 상담 / 보유기간 : 상담 종료 후 1년. <a href="privacy.html">개인정보처리방침</a></span></label>
       <button class="btn b1" type="submit" style="background:#00463c;color:#fff">상담 신청하기</button>
       <p id="askerr" role="alert" style="color:#b3261e;font-weight:700;margin:0"></p>
-      <div class="ok" id="ok" role="status">신청이 접수되었습니다. 지방세 전담팀이 연락드립니다.</div>
+      <div class="ok" id="ok" role="status">신청이 접수되었습니다. 지방세 전담팀이 010-2050-7029에서 연락드립니다.</div>
     </form>
       <p class="note" style="color:#4a5a55;margin:14px 0 0"><b>카카오톡 채널</b> 채널명 : 세무법인온세 지방세 전담팀 (검색: 온세취득세) <a href="https://pf.kakao.com/_rNsDX/chat" target="_blank" rel="noopener">카카오톡으로 바로 상담하기</a> · 서류 사진을 채팅방에 보내 주셔도 됩니다. · 상담 시간 : 평일 09:00~18:00 (일과 후와 주말에는 자동 상담이 먼저 답하고, 다음 영업일에 담당자가 이어서 답합니다)</p>
     </div>
@@ -346,11 +350,11 @@ footer p{margin:4px 0}
     <p class="lead">서류는 휴대폰 사진으로 받고, 계약은 모바일로 합니다. 사무실에 오실 필요가 없습니다.</p>
     <ol class="steps">
       <li><b>자가진단</b><span>홈페이지나 카카오톡에서 질문 5개</span></li>
-      <li><b>서류 사진 제출</b><span>사업자등록증, 인허가증, 취득세 납부확인서, 총사업자등록내역</span></li>
+      <li><b>서류 사진 제출</b><span>사업자등록증, 인허가증, 취득세 납부확인서</span></li>
       <li><b>검토 결과 안내</b><span>예상 환급액 계산표를 보내드림</span></li>
-      <li><b>모바일 전자계약</b><span>용역계약서와 위임장 서명</span></li>
-      <li><b>경정청구</b><span>관할 시·군·구청에 제출하고 보정 대응</span></li>
-      <li><b>환급</b><span>환급금 양도요구서로 수수료 정산</span></li>
+      <li><b>모바일 전자계약</b><span>휴대폰으로 서명 한 번, 신분증 사진 한 장</span></li>
+      <li><b>경정청구</b><span>관할 시·군·구청에 제출하고, 시·군·구청이 묻는 것은 저희가 대응</span></li>
+      <li><b>환급</b><span>수수료만큼은 저희가 시·군·구청에서 바로 받고, 나머지는 고객님 계좌로</span></li>
     </ol>
   </div>
 </section>
@@ -438,7 +442,9 @@ const REG={
 };
 
 const $=id=>document.getElementById(id);
-const NAME={P:'인구감소지역',PO:'인구감소지역(기존 지정 유지)',PN:'인구감소지역(2026. 10. 20.부터)',O:'과밀억제권역',G:'수도권 중 과밀억제권역 밖',N:'과밀억제권역 밖(인구감소지역 아님)'};
+const menu=o=>{$('nav').classList.toggle('on',o);$('mb').setAttribute('aria-expanded',o);$('mb').textContent=o?'닫기':'메뉴';};
+$('mb').addEventListener('click',()=>menu(!$('nav').classList.contains('on')));$('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false);});
+const NAME={P:'인구감소지역',PO:'인구감소지역(기존 지정 유지)',PN:'인구감소지역(2026. 10. 20.부터)',O:'과밀억제권역(서울과 가까운 도시)',G:'수도권 중 과밀억제권역 밖',N:'과밀억제권역 밖(인구감소지역 아님)'};
 const fill=(a,b,tag)=>{
   a.innerHTML='<option value="">시·도 선택</option>'+Object.keys(REG).map(k=>`<option>${k}</option>`).join('');
   b.innerHTML='<option value="">시·군·구 선택</option>';
@@ -477,7 +483,7 @@ $('quiz').addEventListener('submit',e=>{
     else if(area==='PO'&&yk==='26b'){g='gB';m='확인이 필요합니다';d='고르신 지역은 2026. 10. 20.부터 인구활력+지역으로 분류되었고 기존 지정은 유지됩니다. 감면이 이어지는지 지방세 전담팀이 확인해 드립니다.';}
     else if(y<2026&&NEWJOB.includes(b)){g='gB';m='취득 당시 업종 범위 확인이 필요합니다';d='병원·요양원·캠핑장·태양광·관광펜션 등은 2026년 취득분부터 감면 업종으로 넓어졌습니다. 그 전에 취득하셨다면 당시 기준으로 따져 봐야 합니다.';}
     else if(b==='tpen'&&yk!=='26b'&&yk!=='26a'){g='gB';m='확인이 필요합니다';d='관광펜션업·한옥체험업은 취득 시기와 등록 업종에 따라 결과가 다릅니다.';}
-    else{g='gA';m='감면 대상일 가능성이 있습니다';d=(h==='y'&&ps==='keep'?'기존 사업을 계속하면서 사업장을 새로 낸 경우도 인구감소지역 감면 대상이 될 수 있습니다. ':'')+'서류 사진(사업자등록증, 인허가증, 취득세 납부확인서, 총사업자등록내역)을 보내주시면 예상 환급액을 계산해 드립니다.';}
+    else{g='gA';m='감면 대상일 가능성이 있습니다';d=(h==='y'&&ps==='keep'?'기존 사업을 계속하면서 사업장을 새로 낸 경우도 인구감소지역 감면 대상이 될 수 있습니다. ':'')+'서류 사진(사업자등록증, 인허가증, 취득세 납부확인서)을 보내주시면 예상 환급액을 계산해 드립니다.';}
   }
   else if(pop&&y<2023&&!SMEJOB.includes(b)){g='gC';m='인구감소지역 감면 시행 전 취득분입니다';d='인구감소지역 취득세 면제는 2023년 취득분부터 적용됩니다.';}
   else if(area==='O'){g='gC';m='창업중소기업 감면 지역이 아닙니다';d='서울·수원·성남 등 수도권 과밀억제권역 안에서 창업한 경우는 창업중소기업 취득세 감면 대상이 아닙니다. 다른 감면이 있는지는 상담으로 확인해 드립니다.';}
@@ -519,7 +525,7 @@ $('askf').addEventListener('submit',async e=>{e.preventDefault();$('askerr').tex
   const btn=$('askf').querySelector('button[type=submit]');btn.disabled=true;
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   const body={id:'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''),
-    name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:$('ms').value.trim(),result:'[홈페이지 상담 신청]',loc:$('ad').value.trim(),job:'',yr:'',prev:'',files:[],at:d.toISOString()};
+    name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[$('tm').value?'통화 희망 '+$('tm').value:'',$('ms').value.trim()].filter(Boolean).join(' / '),result:'[홈페이지 상담 신청]',loc:$('ad').value.trim(),job:'',yr:'',prev:'',files:[],at:d.toISOString()};
   try{const txt=JSON.stringify(body);let r=null;
     try{r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});}catch(x){r=null;}
     if(r){const j=await r.json();if(!j.ok)throw 0;}else{await formPost(txt);}
