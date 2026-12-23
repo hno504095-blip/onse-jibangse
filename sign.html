@@ -84,16 +84,17 @@ button.sec{background:#e3ebe7;color:var(--ink)}button:disabled{opacity:.5}
   <div class="chk"><input type="checkbox" id="ok2"><label for="ok2">감면 여부는 지자체가 결정하며 결과가 약속된 것이 아님을 알고 있습니다.</label></div>
   <button id="go" type="button">서명 보내기</button>
   <p class="err" id="er"></p>
-  <p style="font-size:13px;color:#4a5a55;margin:6px 0 0">'서명 보내기'를 누르면 서명 그림이 만들어지고, 카카오톡 채팅방으로 보내실 수 있습니다. 서명 그림은 어디에도 저장하거나 올리지 않습니다. 성함·휴대폰 번호와 고르신 증빙 정보(사업자등록번호·상호·대표자·이메일)만 진행 확인과 증빙 발급을 위해 접수대장에 저장됩니다.</p>
+  <p style="font-size:13px;color:#4a5a55;margin:6px 0 0">'서명 보내기'를 누르면 서명 그림이 세무법인 온세의 구글 드라이브에 저장되고, 위임장과 환급금 양도요구서의 서명란에 들어갑니다. 성함·휴대폰 번호와 고르신 증빙 정보(사업자등록번호·상호·대표자·이메일)는 진행 확인과 증빙 발급을 위해 접수대장에 저장됩니다. 서명 그림은 업무가 끝난 뒤 5년 동안 보관합니다.</p>
 </div>
 
 <div class="card" id="done">
-  <b>거의 끝났습니다</b>
-  <p>아래 서명 그림을 저희 <a href="https://pf.kakao.com/_rNsDX/chat" target="_blank" rel="noopener">카카오톡 채팅방</a>에 보내 주세요. 공유 창이 뜨지 않으면 그림을 길게 눌러 저장한 뒤 보내 주시면 됩니다.</p>
+  <b id="dh">서명을 보내고 있습니다</b>
+  <p id="dm">잠시만 기다려 주세요.</p>
+  <div id="alt" hidden><p>아래 서명 그림을 저희 <a href="https://pf.kakao.com/_rNsDX/chat" target="_blank" rel="noopener">카카오톡 채팅방</a>에 보내 주세요. 공유 창이 뜨지 않으면 그림을 길게 눌러 저장한 뒤 보내 주시면 됩니다.</p>
+  <button id="share" type="button">카카오톡 등으로 보내기</button></div>
   <p>신분증 앞면 사진 한 장은 채팅방이 아니라 사무소 이메일 <a href="mailto:wise99@onse911.com">wise99@onse911.com</a> 으로 보내 주세요. 법인은 법인인감증명서도 함께 보내 주세요.</p>
-  <button id="share" type="button">카카오톡 등으로 보내기</button>
   <img id="out" alt="서명 그림" style="width:100%;border:1px solid #ccc;border-radius:8px;margin-top:10px">
-  <p>서명을 받으면 담당자가 확인한 뒤 위택스 위임 동의를 안내해 드립니다. <a id="back" href="status.html">내 진행 확인으로 돌아가기</a></p>
+  <p>다음 단계는 '내 진행 확인' 화면에서 안내해 드립니다. <a id="back" href="status.html">내 진행 확인으로 돌아가기</a></p>
 </div>
 </main>
 <script>
@@ -109,11 +110,19 @@ pad.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);pad.setPointerCa
 pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p;inked=true});
 ['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,()=>drawing=false));
 $('clr').onclick=fit;
+/* 서류 서명란에 넣을 그림: 글씨 부분만 잘라 배경 없이 */
+function trim(){const w=pad.width,h=pad.height,a=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const m=6,sw=x1-x0+1,sh=y1-y0+1,k=Math.min(1,600/sw),c=document.createElement('canvas');c.width=Math.round(sw*k)+m*2;c.height=Math.round(sh*k)+m*2;c.getContext('2d').drawImage(pad,x0,y0,sw,sh,m,m,sw*k,sh*k);return c}
 const PROOF_ON=true,ENDPOINT='https://script.google.com/macros/s/AKfycbwB-4mqhGx9A7lItbtxX0o5le235HhVpUbwo0EiDSLFLg2E6FKolTBzSJH_WNynlSZp/exec';
 const pfv=()=>document.querySelector('input[name=pf]:checked').value;
 document.querySelectorAll('input[name=pf]').forEach(r=>r.onchange=()=>{$('mw').style.display=pfv()=='세금계산서'?'':'none'});
-function sendProof(p){if(!PROOF_ON||!ID)return;const n='pf'+Date.now(),fr=document.createElement('iframe');fr.name=n;fr.style.display='none';document.body.appendChild(fr);
-  const fm=document.createElement('form');fm.method='POST';fm.action=ENDPOINT;fm.target=n;fm.style.display='none';const i=document.createElement('input');i.name='payload';i.value=JSON.stringify(p);fm.appendChild(i);document.body.appendChild(fm);fm.submit();}
+/* 보낸 뒤 진행 확인 주소로 서명이 들어갔는지 확인. 확인되지 않으면 카카오톡으로 보내는 방법을 보여 줌 */
+const jsonp=p=>new Promise((ok,no)=>{const cb='onseCb'+Date.now(),s=document.createElement('script'),end=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{end();no()},15000);window[cb]=d=>{end();ok(d)};s.onerror=()=>{end();no()};s.src=ENDPOINT+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s)});
+const AFTER=['위임 요청 중','위택스 동의','접수 준비','접수 완료','결정','환급·정산','종료'];
+function result(ok){$('dh').textContent=ok?'서명을 잘 받았습니다':'서명 그림을 한 번 더 보내 주세요';$('dm').textContent=ok?'카카오톡으로 따로 보내실 것은 없습니다.':'서명이 저희에게 들어왔는지 확인하지 못했습니다.';$('alt').hidden=ok;}
+async function check(ph){for(let i=0;i<3;i++){try{const d=await jsonp({act:'status',id:ID,p4:ph.replace(/\D/g,'').slice(-4)});if(d&&d.ok&&AFTER.includes(d.stage))return result(true);if(d&&!d.ok)break}catch(e){}await new Promise(r=>setTimeout(r,3000))}result(false)}
+function sendProof(p,after){if(!PROOF_ON||!ID)return after(false);const n='pf'+Date.now(),fr=document.createElement('iframe');fr.name=n;fr.style.display='none';document.body.appendChild(fr);
+  const fm=document.createElement('form');fm.method='POST';fm.action=ENDPOINT;fm.target=n;fm.style.display='none';const i=document.createElement('input');i.name='payload';i.value=JSON.stringify(p);fm.appendChild(i);document.body.appendChild(fm);let done=false;const fin=()=>{if(!done){done=true;after(true)}};fm.submit();fr.onload=fin;setTimeout(fin,30000);}
 $('go').onclick=()=>{
   $('er').textContent='';const nm=$('nm').value.trim();
   if(!nm)return $('er').textContent='성함을 적어 주세요.';const ph=$('ph').value.trim();if(!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(ph))return $('er').textContent='휴대폰 번호를 확인해 주세요.';if(!inked)return $('er').textContent='서명을 써 주세요.';
@@ -131,7 +140,8 @@ $('go').onclick=()=>{
   g.strokeStyle='#bbb';g.lineWidth=2;g.strokeRect(100,330,1000,400);
   const sw=pad.width,sh=pad.height,k=Math.min(980/sw,380/sh),dw=sw*k,dh=sh*k;g.drawImage(pad,100+(1000-dw)/2,330+(400-dh)/2,dw,dh);
   g.font='22px sans-serif';g.fillStyle='#777';g.fillText('세무법인 온세 지방세 전담팀',100,800);
-  const cl=x=>x.replace(/[|\n]/g,' ').trim();sendProof({id:ID,name:nm,phone:ph,result:'[전자서명 완료]',loc:'',job:'',yr:'',prev:'',memo:'증빙:'+[pf,bz,cl(cn),cl(ce),cl(em)].join('|'),files:[]});
+  const cl=x=>x.replace(/[|\n]/g,' ').trim();const b64=x=>x.toDataURL('image/png').split(',')[1],inkOnly=trim();
+  sendProof({id:ID,name:nm,phone:ph,result:'[전자서명 완료]',loc:'',job:'',yr:'',prev:'',memo:'증빙:'+[pf,bz,cl(cn),cl(ce),cl(em)].join('|'),files:[{slot:'전자서명',name:ID+'_전자서명.png',type:'image/png',data:b64(c)},{slot:'서명란',name:ID+'_서명란.png',type:'image/png',data:b64(inkOnly)}]},sent=>sent?check(ph):result(false));
   c.toBlob(b=>{blob=b;$('out').src=URL.createObjectURL(b);document.querySelectorAll('main>.card').forEach(x=>x.style.display='none');$('done').style.display='block';scrollTo(0,0);},'image/png');
 };
 $('share').onclick=async()=>{
