@@ -83,7 +83,7 @@ button.sec{background:#e3ebe7;color:var(--ink)}button:disabled{opacity:.5}
   <div class="chk"><input type="checkbox" id="ok2"><label for="ok2">감면 여부는 지자체가 결정하며 결과가 약속된 것이 아님을 알고 있습니다.</label></div>
   <button id="go" type="button">서명 보내기</button>
   <p class="err" id="er"></p>
-  <p style="font-size:13px;color:#4a5a55;margin:6px 0 0">'서명 보내기'를 누르면 서명 그림이 만들어지고, 카카오톡 채팅방으로 보내실 수 있습니다. 서명 그림은 어디에도 저장하거나 올리지 않습니다. 고르신 증빙 정보(사업자등록번호·상호·대표자·이메일)만 증빙 발급을 위해 접수대장에 저장됩니다.</p>
+  <p style="font-size:13px;color:#4a5a55;margin:6px 0 0">'서명 보내기'를 누르면 서명 그림이 만들어지고, 카카오톡 채팅방으로 보내실 수 있습니다. 서명 그림은 어디에도 저장하거나 올리지 않습니다. 성함·휴대폰 번호와 고르신 증빙 정보(사업자등록번호·상호·대표자·이메일)만 진행 확인과 증빙 발급을 위해 접수대장에 저장됩니다.</p>
 </div>
 
 <div class="card" id="done">
@@ -108,7 +108,7 @@ pad.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);pad.setPointerCa
 pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p;inked=true});
 ['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,()=>drawing=false));
 $('clr').onclick=fit;
-const PROOF_ON=false,ENDPOINT='https://script.google.com/macros/s/AKfycbwB-4mqhGx9A7lItbtxX0o5le235HhVpUbwo0EiDSLFLg2E6FKolTBzSJH_WNynlSZp/exec';
+const PROOF_ON=true,ENDPOINT='https://script.google.com/macros/s/AKfycbwB-4mqhGx9A7lItbtxX0o5le235HhVpUbwo0EiDSLFLg2E6FKolTBzSJH_WNynlSZp/exec';
 const pfv=()=>document.querySelector('input[name=pf]:checked').value;
 document.querySelectorAll('input[name=pf]').forEach(r=>r.onchange=()=>{$('mw').style.display=pfv()=='세금계산서'?'':'none'});
 function sendProof(p){if(!PROOF_ON||!ID)return;const n='pf'+Date.now(),fr=document.createElement('iframe');fr.name=n;fr.style.display='none';document.body.appendChild(fr);
@@ -130,7 +130,7 @@ $('go').onclick=()=>{
   g.strokeStyle='#bbb';g.lineWidth=2;g.strokeRect(100,330,1000,400);
   const sw=pad.width,sh=pad.height,k=Math.min(980/sw,380/sh),dw=sw*k,dh=sh*k;g.drawImage(pad,100+(1000-dw)/2,330+(400-dh)/2,dw,dh);
   g.font='22px sans-serif';g.fillStyle='#777';g.fillText('세무법인 온세 지방세 전담팀',100,800);
-  sendProof({act:'proof',id:ID,kind:pf,biz:bz,corp:cn,ceo:ce,mail:em});
+  const cl=x=>x.replace(/[|\n]/g,' ').trim();sendProof({id:ID,name:nm,phone:ph,result:'[전자서명 완료]',loc:'',job:'',yr:'',prev:'',memo:'증빙:'+[pf,bz,cl(cn),cl(ce),cl(em)].join('|'),files:[]});
   c.toBlob(b=>{blob=b;$('out').src=URL.createObjectURL(b);document.querySelectorAll('main>.card').forEach(x=>x.style.display='none');$('done').style.display='block';scrollTo(0,0);},'image/png');
 };
 $('share').onclick=async()=>{
