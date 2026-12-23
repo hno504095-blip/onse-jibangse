@@ -74,6 +74,7 @@ select,input,textarea{width:100%;min-height:44px;font:16px inherit;font-family:i
 .tag.on{display:inline-block}
 .sub{margin-top:10px;padding:12px;border-radius:8px;background:#f3f7f4;display:none}
 .sub.on{display:block}
+.q .cks label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}.q .cks input{width:20px;height:20px;margin:0;flex:none}
 .sub .q{margin-top:10px}.sub .q:first-child{margin-top:0}
 .res{margin-top:16px;padding:14px 16px;border-radius:8px;background:#f3f7f4;display:none}
 .res.on{display:block}
@@ -304,16 +305,18 @@ footer p{margin:4px 0}
         <select id="q2"><option value="">선택해 주세요</option><option value="med">병원·의원(의료업)</option><option value="care">요양원·실버타운(노인의료·주거복지시설)</option><option value="camp">야영장·캠핑장(야영장업 등록)</option><option value="solar">태양광 등 재생에너지 발전</option><option value="hotel">호텔·호스텔·콘도(관광숙박업)</option><option value="resort">전문휴양업·종합휴양업</option><option value="tpen">관광펜션(관광펜션업 지정)·한옥체험업</option><option value="pen">일반 펜션·농어촌민박</option><option value="mfg">제조업·공장</option><option value="it">소프트웨어·IT</option><option value="oth">기타</option></select></div>
       <div class="q"><label for="q3">③ 부동산 취득 시기</label>
         <select id="q3"><option value="">선택해 주세요</option><option value="26b">2026. 10. 20. 이후</option><option value="26a">2026. 1. 1. ~ 10. 19.</option><option value="25">2025년</option><option value="24">2024년</option><option value="23">2023년</option><option value="22">2022년</option><option value="21">2021년</option><option value="old">2020년 이전</option></select></div>
-      <div class="q"><label for="q4">④ 전에 하던 사업</label>
+      <div class="q"><label for="q4">④ 전에 하던 사업 <span style="font-weight:400">(임대업·민박 포함)</span></label>
         <select id="q4"><option value="">선택해 주세요</option><option value="n">없음(이번이 처음)</option><option value="y">있음</option></select>
         <div class="sub" id="q4s">
-          <div class="q"><span class="lb" id="l4">전에 사업하던 곳</span>
+          <div class="q"><span class="lb" id="l4">전에 사업하던 곳 <span style="font-weight:400">(여러 곳이면 가장 최근)</span></span>
             <div class="row"><select id="q4a" aria-labelledby="l4"></select><select id="q4b" aria-label="전 사업장 시·군·구" disabled></select></div></div>
           <div class="q"><label for="q4c">그 사업은 지금</label>
             <select id="q4c"><option value="">선택해 주세요</option><option value="keep">계속 운영 중(사업장을 하나 더 냄)</option><option value="move">이번 부동산으로 옮겨 옴</option><option value="close">폐업하고 이번에 새로 시작</option></select></div>
-          <div class="q"><label for="q4d">그 사업의 업종</label>
-            <select id="q4d"><option value="">선택해 주세요</option><option value="same">이번과 같은 업종</option><option value="diff">이번과 다른 업종</option><option value="rent">부동산 임대업·민박·모텔</option></select></div>
-        </div></div>
+          <div class="q"><span class="lb" id="l4d">그 사업의 업종 <span style="font-weight:400">(여러 개면 모두)</span></span>
+            <div class="cks" id="q4d" role="group" aria-labelledby="l4d"><label><input type="checkbox" id="q4d1" value="same">이번과 같은 업종</label><label><input type="checkbox" id="q4d2" value="rent">부동산 임대업</label><label><input type="checkbox" id="q4d3" value="lodge">민박·펜션·모텔</label><label><input type="checkbox" id="q4d4" value="diff">그 밖의 업종</label></div></div>
+        </div>
+        <div class="q"><label for="q4e">이번 사업자등록을 처음 낼 때 업종</label>
+          <select id="q4e"><option value="">선택해 주세요</option><option value="ok">지금과 같음</option><option value="chg">임대업 등 다른 업종이었다가 바꿈</option><option value="u">잘 모름</option></select></div></div>
       <div class="q"><label for="q5">⑤ 취득세 신고 때 감면을 받았나요?</label>
         <select id="q5"><option value="">선택해 주세요</option><option value="n">감면 안 받음</option><option value="u">잘 모름</option><option value="y">이미 감면 받음</option></select></div>
       <div class="q"><button class="btn b1" type="submit" style="width:100%;background:#00463c;color:#fff">결과 보기</button></div>
@@ -456,19 +459,21 @@ const YR={'26b':2026.9,'26a':2026.5,'25':2025,'24':2024,'23':2023,'22':2022,'21'
 $('quiz').addEventListener('submit',e=>{
   e.preventDefault();
   const area=$('q1b').value,b=$('q2').value,yk=$('q3').value,h=$('q4').value,t=$('q5').value;
-  const pa=$('q4b').value,ps=$('q4c').value,pj=$('q4d').value;
+  const pa=$('q4b').value,ps=$('q4c').value,pj=[...document.querySelectorAll('#q4d input:checked')].map(x=>x.value),fb=$('q4e').value;
+  const has=x=>pj.includes(x),same=has('same')||(has('lodge')&&['hotel','tpen','camp','resort'].includes(b));
   const y=YR[yk];
   let g,m,d;
   const pop=area==='P'||area==='PO'||(area==='PN'&&yk==='26b');
   const capOut=pa==='G'||pa==='O';
-  if(!area||!b||!yk||!h||!t||(h==='y'&&(!pa||!ps||!pj))){g='gB';m='모든 질문에 답해 주세요';d='답하지 않은 질문이 있습니다.';}
+  if(!area||!b||!yk||!h||!t||!fb||(h==='y'&&(!pa||!ps||!pj.length))){g='gB';m='모든 질문에 답해 주세요';d='답하지 않은 질문이 있습니다.';}
   else if(t==='y'&&b==='care'&&pop&&y>=2026){g='gB';m='확인이 필요합니다';d='요양원은 취득세를 일부만 감면받은 경우 더 감면받을 여지가 있습니다. 납부확인서를 보내주시면 확인해 드립니다.';}
   else if(t==='y'){g='gC';m='이미 감면을 받으셨습니다';d='추가로 받을 수 있는 감면(재산세 등)이 있는지는 상담으로 확인해 드립니다.';}
   else if(yk==='old'){g='gC';m='경정청구 기한이 지났을 수 있습니다';d='취득세 신고기한이 지난 지 5년이 넘으면 경정청구가 어렵습니다. 정확한 날짜로 확인해 드립니다.';}
   else if(pop&&y>=2023&&POPJOB.includes(b)){
     if(h==='y'&&ps==='move'&&!capOut&&y>=2026){g='gC';m='옮겨 온 사업장은 감면이 어렵습니다';d='옮겨 온 사업장은 어디에서 옮겨 왔는지에 따라 감면이 어려울 수 있습니다. 담당 세무사가 확인해 드립니다.';}
-    else if(h==='y'&&ps==='close'&&pj==='same'){g='gB';m='가능성은 있으나 쟁점이 있습니다';d='폐업 후 같은 업종으로 다시 시작하면 창업으로 보지 않습니다. 다만 사업장 신설로 인정받을 여지가 있어, 지방세 전담팀이 설명드립니다.';}
-    else if(h==='y'&&pj==='rent'){g='gB';m='가능성은 있으나 쟁점이 있습니다';d='임대업이나 민박 이력이 있으면 지자체가 창업으로 보지 않을 수 있습니다. 인구감소지역이라면 사업장 신설로 인정받을 여지가 있어, 지방세 전담팀이 설명드립니다.';}
+    else if(h==='y'&&ps==='close'&&same){g='gB';m='가능성은 있으나 쟁점이 있습니다';d='폐업 후 같은 업종으로 다시 시작하면 창업으로 보지 않습니다. 다만 사업장 신설로 인정받을 여지가 있어, 지방세 전담팀이 설명드립니다.';}
+    else if(h==='y'&&(has('rent')||has('lodge'))){g='gB';m='가능성은 있으나 쟁점이 있습니다';d='임대업이나 민박 이력이 있으면 지자체가 창업으로 보지 않을 수 있습니다. 인구감소지역이라면 사업장 신설로 인정받을 여지가 있어, 지방세 전담팀이 설명드립니다.';}
+    else if(fb==='chg'){g='gB';m='가능성은 있으나 쟁점이 있습니다';d='사업자등록을 다른 업종으로 냈다가 바꾸신 경우에는 서류를 보고 따져 봐야 합니다. 지방세 전담팀이 확인해 드립니다.';}
     else if(area==='PO'&&yk==='26b'){g='gB';m='확인이 필요합니다';d='고르신 지역은 2026. 10. 20.부터 인구활력+지역으로 분류되었고 기존 지정은 유지됩니다. 감면이 이어지는지 지방세 전담팀이 확인해 드립니다.';}
     else if(y<2026&&NEWJOB.includes(b)){g='gB';m='취득 당시 업종 범위 확인이 필요합니다';d='병원·요양원·캠핑장·태양광·관광펜션 등은 2026년 취득분부터 감면 업종으로 넓어졌습니다. 그 전에 취득하셨다면 당시 기준으로 따져 봐야 합니다.';}
     else if(b==='tpen'&&yk!=='26b'&&yk!=='26a'){g='gB';m='확인이 필요합니다';d='관광펜션업·한옥체험업은 취득 시기와 등록 업종에 따라 결과가 다릅니다.';}
@@ -477,13 +482,15 @@ $('quiz').addEventListener('submit',e=>{
   else if(pop&&y<2023&&!SMEJOB.includes(b)){g='gC';m='인구감소지역 감면 시행 전 취득분입니다';d='인구감소지역 취득세 면제는 2023년 취득분부터 적용됩니다.';}
   else if(area==='O'){g='gC';m='창업중소기업 감면 지역이 아닙니다';d='서울·수원·성남 등 수도권 과밀억제권역 안에서 창업한 경우는 창업중소기업 취득세 감면 대상이 아닙니다. 다른 감면이 있는지는 상담으로 확인해 드립니다.';}
   else if(SMEJOB.includes(b)){
-    if(h==='y'&&(pj==='same'||ps==='move')){g='gC';m='창업으로 보지 않을 가능성이 높습니다';d='같은 업종을 다시 시작하거나 사업장을 옮긴 경우, 사업을 확장한 경우는 창업중소기업 감면 대상이 아닙니다.';}
+    if(h==='y'&&(same||ps==='move')){g='gC';m='창업으로 보지 않을 가능성이 높습니다';d='같은 업종을 다시 시작하거나 사업장을 옮긴 경우, 사업을 확장한 경우는 창업중소기업 감면 대상이 아닙니다.';}
     else if(h==='y'){g='gB';m='가능성은 있으나 쟁점이 있습니다';d='이전 사업 이력이 있으면 지자체가 창업으로 보지 않을 수 있습니다(다른 업종 추가, 임대업 후 업종 변경 등). 지방세 전담팀이 설명드립니다.';}
+    else if(fb==='chg'){g='gB';m='가능성은 있으나 쟁점이 있습니다';d='사업자등록을 다른 업종으로 냈다가 바꾸신 경우에는 서류를 보고 따져 봐야 합니다. 지방세 전담팀이 확인해 드립니다.';}
     else{g='gA';m='감면 대상일 가능성이 있습니다';d='창업중소기업 취득세 감면을 확인해 볼 만합니다. 서류를 보내주시면 예상 환급액을 계산해 드립니다.';}
   }
   else if(b==='pen'){g='gC';m='감면 업종이 아닐 가능성이 높습니다';d='일반 펜션·농어촌민박은 감면 업종에 들어가지 않습니다. 관광펜션업으로 지정받으셨다면 다시 골라 주세요.';}
   else{g='gC';m='감면 대상이 아닐 가능성이 높습니다';d='고르신 지역과 업종 조합은 이 홈페이지에서 다루는 감면에 들어가지 않습니다. 다른 감면이 있는지는 상담으로 확인해 드립니다.';}
   if(g==='gA'&&yk==='21')d+=' 2021년 취득분은 경정청구 기한이 곧 끝나거나 이미 지났을 수 있어 서둘러야 합니다.';
+  if(g==='gA'&&fb==='u')d+=' 처음 등록한 업종은 서류로 확인해 드립니다.';
   res.className='res on '+g;res.innerHTML='';
   const bb=document.createElement('b');bb.textContent=m;const p=document.createElement('span');p.textContent=d;res.append(bb,p);
   const sel=id=>{const e=$(id);return e&&e.selectedIndex>0?e.options[e.selectedIndex].text:'';};
@@ -491,7 +498,7 @@ $('quiz').addEventListener('submit',e=>{
   go.addEventListener('click',()=>{const loc=[sel('q1a'),sel('q1b')].filter(Boolean).join(' ');if(loc&&!$('ad').value)$('ad').value=loc;
     const t='[자가진단 결과] '+m+' / 업종: '+(sel('q2')||'-')+' / 취득 시기: '+(sel('q3')||'-');if(!$('ms').value)$('ms').value=t;setTimeout(()=>$('nm').focus(),400);});
   if((g==='gA'||g==='gB')&&m!=='모든 질문에 답해 주세요'){const up=document.createElement('a');up.className='go up';
-    up.href='upload.html?'+new URLSearchParams({m,loc:[sel('q1a'),sel('q1b')].filter(Boolean).join(' '),job:b,yr:sel('q3'),prev:h,k:(pop&&y>=2023&&POPJOB.includes(b))?'pop':'sme'}).toString();
+    up.href='upload.html?'+new URLSearchParams({m,loc:[sel('q1a'),sel('q1b')].filter(Boolean).join(' '),job:b,yr:sel('q3'),prev:h,...(h==='y'?{pj:pj.join('.')}:{}),fb,k:(pop&&y>=2023&&POPJOB.includes(b))?'pop':'sme'}).toString();
     up.textContent='서류 올리고 예상 환급액 받기';up.title='서류를 지금 올리면 세무사가 검토해 예상 환급액을 알려드립니다';res.append(up);}
   if(g==='gA'||g==='gB'){const ck=document.createElement('a');ck.className='go';ck.href='check.html';ck.textContent='예상 환급액 보기';res.append(ck);}
   const row=document.createElement('div');row.className='gorow';row.append(...res.querySelectorAll('.go'),go);
