@@ -150,8 +150,8 @@ const ADD=q.get('add')==='1'&&/^J\d{6}-[A-Z0-9]{4}$/.test((q.get('id')||'').toUp
 if(ADD){
   SLOTS.forEach(s=>s.r=0);SLOTS.unshift(SLOTS.splice(SLOTS.findIndex(s=>s.k==='hist'),1)[0]);
   SLOTS[0].d=SLOTS[0].d.replace('지금 없으면 나중에 내셔도 됩니다. ','');
-  document.querySelector('h1').textContent='빠진 서류 더 올리기';
-  document.querySelector('.lead').textContent='접수번호 '+ADD+'에 더할 서류만 올려 주세요. 처음 접수하실 때 적은 휴대폰 번호를 그대로 적어 주세요.';
+  document.querySelector('h1').textContent='서류 더 올리기';
+  document.querySelector('.lead').textContent='접수번호 '+ADD+'에 더할 서류만 올려 주세요. 처음 접수하실 때 적은 휴대폰 번호를 그대로 적어 주세요. 신분증 사진은 여기에 올리지 말고 사무소 이메일로 보내 주세요.';
   ['tx','ms','own'].forEach(i=>$(i).parentElement.hidden=true);
 }
 /* 공동 명의자 이어서 접수: upload.html?…&co=J…(먼저 접수한 분의 번호) */

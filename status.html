@@ -97,8 +97,9 @@ function show(r){
   if(r.note)h+='<div class="card"><h2>담당자가 남긴 말</h2><div class="msg">'+esc(r.note)+'</div></div>';
   h+='<div class="card"><h2>지금 단계: '+esc(st)+'</h2><div class="msg">'+esc(msg)+'</div>';
   if(st==='검토 완료')h+=r.req==='맡길게요'?'<p><b>"맡길게요" 잘 받았습니다.</b> 아래에서 바로 서명하시면 됩니다.</p><a class="b" href="sign.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">서명하기</a>':'<button class="b" id="acc" type="button">맡길게요</button>';
-  if(st==='검토 중'&&!demo)h+='<a class="b sec" href="upload.html?id='+encodeURIComponent(ID)+'&add=1">빠진 서류 더 올리기</a>';
   if(st==='서명 대기')h+='<a class="b" href="sign.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">서명하기</a>';
+  /* 지자체에 내기 전까지는 같은 접수번호로 서류를 더 받음 */
+  if(['검토 중','검토 완료','서명 대기','접수 준비'].includes(st)&&!demo)h+='<a class="b sec" href="upload.html?id='+encodeURIComponent(ID)+'&add=1">서류 더 올리기</a>';
   h+='<a class="b sec" href="tel:01020507029">전화로 묻기</a></div>';
   if(st!=='진행 어려움')h+='<div class="card"><h2>전체 순서</h2><ol class="steps">'+FLOW.map((s,i)=>'<li class="'+(i===n?'on':i<n?'done':'')+'"><i>'+(i<n?'✓':i+1)+'</i><span>'+s+'</span></li>').join('')+'</ol></div>';
   o.innerHTML=h;
