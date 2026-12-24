@@ -86,6 +86,7 @@ h2{font-size:20px;margin:30px 0 10px}
   <div><label for="own">부동산 명의</label><select id="own"><option value="">선택해 주세요</option><option value="1">단독 명의</option><option value="2">공동 명의(부부 등)</option></select></div>
   <div id="shb" hidden><label for="sh">본인 지분</label><input id="sh" placeholder="예: 1/2"></div>
   <div class="full"><label for="us">부동산을 지금 어떻게 쓰고 계신가요</label><select id="us"><option value="">선택해 주세요</option><option value="직접 운영">제가 직접 운영하고 있습니다</option><option value="일부 임대">일부를 빌려주고 있습니다</option><option value="전부 임대·위탁">전부 빌려주거나 운영을 맡겼습니다</option><option value="사용 전">아직 쓰기 전입니다(공사·준비 중)</option><option value="처분함">이미 팔거나 넘겼습니다</option></select></div>
+  <div class="full" id="udb" hidden><label for="ud">이 부동산에서 사업을 시작한 날</label><input id="ud" type="date" min="2000-01-01"><small style="color:var(--soft)">정확한 날을 모르시면 처음 손님을 받은 날이나 문을 연 날을 적어 주세요.</small></div>
   <div class="full"><label for="nb">부동산 명의와 사업자등록증 명의가 같은가요</label><select id="nb"><option value="">선택해 주세요</option><option value="같음">같습니다(공동 사업자로 들어 있는 경우 포함)</option><option value="다름">다릅니다(가족, 본인이 세운 법인 등)</option><option value="신탁">부동산이 신탁회사 명의로 되어 있습니다</option><option value="모름">잘 모르겠습니다</option></select></div>
   <p class="full co" id="cot" hidden>공동 명의는 한 분씩 따로 접수합니다. 이번에는 본인 것만 올려 주세요. 취득세도 본인 이름으로 낸 금액만 적어 주세요. 보내신 뒤에 다른 명의자 접수로 이어집니다.</p>
   <div class="full" id="pvb" hidden><label for="pv">본인이 전에 하던 사업 <span style="font-weight:400;color:var(--soft)">(임대업·민박 포함)</span></label><select id="pv"><option value="">선택해 주세요</option><option value="n">없음</option><option value="y">있음</option></select></div>
@@ -208,9 +209,13 @@ function man(v){const m=Math.round(v/1e6)*100;return m>=10000?`약 ${(m/10000).t
 /* 띄어쓰기·줄표 없이 적어도 010-0000-0000 모양으로 */
 const tel=v=>{const d=String(v).replace(/\D/g,'').replace(/^82(?=1)/,'0');return d.replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3');};
 $('ph').addEventListener('blur',()=>$('ph').value=tel($('ph').value));
+/* 직접 쓰고 있다고 고른 분께만 시작한 날을 물음 */
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+function began(){$('udb').hidden=ADD||!/^(직접 운영|일부 임대)$/.test($('us').value);}
+$('ud').max=today();$('us').addEventListener('change',began);
 /* 새로고침해도 적은 글은 남게(이 창에만, 접수되면 지움). 사진은 남기지 않음 */
-const KEEP=['nm','ph','own','sh','us','nb','pv','tx','ms'],KK='onse_up'+(ADD||CO);
-try{const o=JSON.parse(sessionStorage.getItem(KK)||'{}');KEEP.forEach(i=>{if(o[i])$(i).value=o[i];});joint();}catch(e){}
+const KEEP=['nm','ph','own','sh','us','ud','nb','pv','tx','ms'],KK='onse_up'+(ADD||CO);
+try{const o=JSON.parse(sessionStorage.getItem(KK)||'{}');KEEP.forEach(i=>{if(o[i])$(i).value=o[i];});joint();began();}catch(e){}
 $('up').addEventListener('input',()=>{try{sessionStorage.setItem(KK,JSON.stringify(Object.fromEntries(KEEP.map(i=>[i,$(i).value]))));}catch(e){}});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rid').textContent);$('cp').textContent='복사했습니다';}catch(e){const r=document.createRange();r.selectNodeContents($('rid'));getSelection().removeAllRanges();getSelection().addRange(r);$('cp').textContent='번호를 길게 눌러 복사해 주세요';}});
 $('up').addEventListener('submit',async e=>{
@@ -229,12 +234,13 @@ $('up').addEventListener('submit',async e=>{
   const jt=!ADD&&$('own').value==='2',sh=$('sh').value.replace(/\s/g,'');
   if(jt&&!/^(\d{1,5}\/\d{1,5}|\d{1,2}(\.\d+)?%)$/.test(sh))return no('본인 지분을 1/2이나 50%처럼 적어 주세요.',$('sh'));
   if(!ADD&&!$('us').value)return no('부동산을 지금 어떻게 쓰고 계신지 골라 주세요.',$('us'));
+  if(!$('udb').hidden&&(!$('ud').value||$('ud').value>today()||$('ud').value<'2000-01-01'))return no('사업을 시작한 날을 오늘이나 그 전 날짜로 적어 주세요.',$('ud'));
   if(!ADD&&!$('nb').value)return no('부동산 명의와 사업자등록증 명의가 같은지 골라 주세요.',$('nb'));
   if(CO&&!$('pv').value)return no('전에 하던 사업이 있는지 골라 주세요.',$('pv'));
   if(!$('ag').checked)return no('개인정보 수집·이용에 동의해 주세요.',$('ag').closest('label'));
   const id=ADD||(RID=RID||rid()),p4=$('ph').value.replace(/\D/g,'').slice(-4); // 다시 보내도 같은 접수번호
   const files=[];SLOTS.forEach(s=>store[s.k].forEach((f,i)=>files.push({slot:s.t,name:s.k+'_'+(i+1)+'_'+f.name,type:f.type,data:f.data.split(',')[1]})));
-  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[...(ADD?[]:[jt?'공동명의 지분 '+sh+(CO?' 함께 접수 '+CO:''):'',CO?'':PJ,FB,'지금 사용 '+$('us').value,'사업자 명의 '+$('nb').value]),num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:ADD?'[서류 추가]':q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:CO?$('pv').value:q.get('prev')||'',files,at:new Date().toISOString()};
+  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[...(ADD?[]:[jt?'공동명의 지분 '+sh+(CO?' 함께 접수 '+CO:''):'',CO?'':PJ,FB,'지금 사용 '+$('us').value,$('udb').hidden?'':'사용 시작 '+$('ud').value,'사업자 명의 '+$('nb').value]),num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:ADD?'[서류 추가]':q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:CO?$('pv').value:q.get('prev')||'',files,at:new Date().toISOString()};
   $('go').disabled=true;$('go').textContent='보내는 중입니다. 잠시만 기다려 주세요';$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
   try{
     if(ENDPOINT){
