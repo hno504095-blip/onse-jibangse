@@ -255,7 +255,7 @@ $('up').addEventListener('submit',async e=>{
         j=await send();
         /* 앞서 보낸 뒤 휴대폰 번호를 고쳐 적은 경우: 새 접수번호로 한 번 더 */
         if(!ADD&&j&&!j.ok&&/이미 쓰이는/.test(j.error)){id=body.id=RID=rid();txt=JSON.stringify(body);j=await send();}
-        if(j&&!j.ok){if(/너무 큽니다|몰려/.test(j.error))why=String(j.error).replace(/\.*$/,'. ');throw j.error||'전송 실패';}
+        if(j&&!j.ok){if(/너무 큽니다|몰려|접수하실 때와 다릅니다/.test(j.error))why=String(j.error).replace(/\.*$/,'. ');throw j.error||'전송 실패';}
         if(!j){ // 답을 읽지 못함: 이미 들어갔는지 먼저 보고, 없으면 다른 길로 보낸 뒤 확인될 때만 접수로 봄
           bar.style.width='60%';
           if(ADD||await got(id,p4,1)!=='y'){await formPost(txt);if(ADD||await got(id,p4,4)!=='y')throw NOCHK;}
