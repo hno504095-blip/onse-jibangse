@@ -87,6 +87,7 @@ h2{font-size:20px;margin:30px 0 10px}
   <div><label for="nm">성함 또는 상호</label><input id="nm" required autocomplete="name"></div>
   <div><label for="ph">휴대폰 번호</label><input id="ph" required inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
   <div><label for="own">부동산 명의</label><select id="own"><option value="">선택해 주세요</option><option value="1">단독 명의</option><option value="2">공동 명의(부부 등)</option></select></div>
+  <div class="full" id="ndb" hidden><label for="nd">통지서를 받으신 날</label><input id="nd" type="date" min="2020-01-01"><small style="color:var(--soft)">우편으로 받으셨으면 받으신 날을 적어 주세요. 결과가 좋지 않을 때 다시 다툴 수 있는 기간을 이날부터 셉니다.</small></div>
   <div id="shb" hidden><label for="sh">본인 지분</label><input id="sh" placeholder="예: 1/2"></div>
   <div class="full"><label for="us">부동산을 지금 어떻게 쓰고 계신가요</label><select id="us"><option value="">선택해 주세요</option><option value="직접 운영">제가 직접 운영하고 있습니다</option><option value="일부 임대">일부를 빌려주고 있습니다</option><option value="전부 임대·위탁">전부 빌려주거나 운영을 맡겼습니다</option><option value="사용 전">아직 쓰기 전입니다(공사·준비 중)</option><option value="처분함">이미 팔거나 넘겼습니다</option></select></div>
   <div class="full" id="udb" hidden><label for="ud">이 부동산에서 사업을 시작한 날</label><input id="ud" type="date" min="2000-01-01"><small style="color:var(--soft)">정확한 날을 모르시면 처음 손님을 받은 날이나 문을 연 날을 적어 주세요.</small></div>
@@ -160,6 +161,14 @@ if(ADD){
   document.querySelector('h1').textContent='서류 더 올리기';
   document.querySelector('.lead').textContent='접수번호 '+ADD+'에 더할 서류만 올려 주세요. 처음 접수하실 때 적은 휴대폰 번호를 그대로 적어 주세요. 신분증 사진은 여기에 올리지 말고 사무소 이메일로 보내 주세요.';
   ['tx','ms','own','us','nb','ar'].forEach(i=>$(i).parentElement.hidden=true);
+}
+/* 지자체 결정 통지서 올리기: upload.html?id=J…&add=1&t=notice. 접수대장에는 '서류 추가'로 들어가고 메모로 구분함 */
+const NT=!!ADD&&q.get('t')==='notice';
+if(NT){
+  SLOTS.splice(0,SLOTS.length,{k:'dec',t:'지자체 결정 통지서',r:1,d:'지자체에서 받으신 통지서를 모든 쪽이 보이게 찍어 주세요. 주민등록번호 뒷자리가 보이면 가려 주세요.'});
+  document.querySelector('h1').textContent='결정 통지서 올리기';
+  document.querySelector('.lead').textContent='접수번호 '+ADD+'의 결과를 저희가 바로 살펴보겠습니다. 처음 접수하실 때 적은 휴대폰 번호를 그대로 적어 주세요.';
+  $('ndb').hidden=false;$('go').textContent='통지서 보내기';
 }
 /* 공동 명의자 이어서 접수: upload.html?…&co=J…(먼저 접수한 분의 번호) */
 const CO=!ADD&&/^J\d{6}-[A-Z0-9]{4}$/.test((q.get('co')||'').toUpperCase())?q.get('co').toUpperCase():'';
@@ -244,6 +253,7 @@ $('up').addEventListener('submit',async e=>{
   if(!$('nm').value.trim())return no('성함을 적어 주세요.',$('nm'));
   if(!/^0\d{1,2}-\d{3,4}-\d{4}$/.test($('ph').value))return no('휴대폰 번호를 010부터 끝까지 적어 주세요.',$('ph'));
   if(!ADD&&!$('own').value)return no('부동산 명의를 골라 주세요.',$('own'));
+  if(NT&&(!$('nd').value||$('nd').value>today()||$('nd').value<'2020-01-01'))return no('통지서를 받으신 날을 오늘이나 그 전 날짜로 적어 주세요.',$('nd'));
   const jt=!ADD&&$('own').value==='2',sh=$('sh').value.replace(/\s/g,'');
   if(jt&&!/^(\d{1,5}\/\d{1,5}|\d{1,2}(\.\d+)?%)$/.test(sh))return no('본인 지분을 1/2이나 50%처럼 적어 주세요.',$('sh'));
   if(!ADD&&!$('us').value)return no('부동산을 지금 어떻게 쓰고 계신지 골라 주세요.',$('us'));
@@ -255,7 +265,7 @@ $('up').addEventListener('submit',async e=>{
   let id=ADD||(RID=RID||rid()),p4=$('ph').value.replace(/\D/g,'').slice(-4); // 다시 보내도 같은 접수번호
   const files=[];SLOTS.forEach(s=>store[s.k].forEach((f,i)=>files.push({slot:s.t,name:s.k+'_'+(i+1)+'_'+f.name,type:f.type,data:f.data.split(',')[1]})));
   if(files.length>40||files.reduce((a,f)=>a+f.data.length,0)>45e6)return no('한 번에 보내기에는 파일이 많거나 큽니다. '+(ADD?'나누어서 보내 주세요.':'일부를 빼고 먼저 보내 주세요. 나머지는 접수한 뒤 내 진행 확인에서 더 올리실 수 있습니다.'));
-  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[...(ADD?[]:[jt?'공동명의 지분 '+sh+(CO?' 함께 접수 '+CO:''):'',CO?'':PJ,FB,'지금 사용 '+$('us').value,$('udb').hidden?'':'사용 시작 '+$('ud').value,'사업자 명의 '+$('nb').value,'밀린 지방세 '+$('ar').value]),num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:ADD?'[서류 추가]':q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:CO?$('pv').value:q.get('prev')||'',files,at:new Date().toISOString()};
+  const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[...(ADD?[NT?'결정 통지서 받은 날 '+$('nd').value:'']:[jt?'공동명의 지분 '+sh+(CO?' 함께 접수 '+CO:''):'',CO?'':PJ,FB,'지금 사용 '+$('us').value,$('udb').hidden?'':'사용 시작 '+$('ud').value,'사업자 명의 '+$('nb').value,'밀린 지방세 '+$('ar').value]),num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:ADD?'[서류 추가]':q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:CO?$('pv').value:q.get('prev')||'',files,at:new Date().toISOString()};
   $('go').disabled=true;$('go').textContent='보내는 중입니다. 잠시만 기다려 주세요';$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
   let why='';
   try{
@@ -278,7 +288,7 @@ $('up').addEventListener('submit',async e=>{
     try{localStorage.setItem('onse_j_last',JSON.stringify({id,p4}));}catch(x){}
     $('st').href='status.html?id='+encodeURIComponent(id);
     const paid=num($('tx').value),mm=q.get('m')||'';if(paid&&q.get('k')&&!/어렵|아닐|지났|이미/.test(mm)){$('estv').textContent=man(q.get('k')==='sme'?paid*0.75:(paid>2300000?paid*0.85:paid)*0.8);$('est').hidden=false;}
-    if(ADD){const o=$('ok');o.firstChild.textContent='서류를 더 받았습니다. 접수번호 ';o.querySelector('ol').hidden=true;}
+    if(ADD){const o=$('ok');o.firstChild.textContent=(NT?'결정 통지서를 잘 받았습니다. 살펴보고 다음에 하실 일을 내 진행 확인에 올려 드리겠습니다.':'서류를 더 받았습니다.')+' 접수번호 ';o.querySelector('ol').hidden=true;}
     if(jt&&!CO){const u=new URLSearchParams();['m','loc','job','yr','k','fb'].forEach(k=>q.get(k)&&u.set(k,q.get(k)));u.set('co',id);$('con').href='upload.html?'+u;$('cob').hidden=false;}
     try{sessionStorage.removeItem(KK);sessionStorage.removeItem('onse_paid');}catch(x){}
     $('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});

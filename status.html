@@ -102,6 +102,8 @@ function show(r){
   if(st==='서명 대기')h+='<a class="b" href="sign.html?id='+encodeURIComponent(ID)+'&p4='+P4+'">서명하기</a>';
   /* 지자체에 내기 전까지는 같은 접수번호로 서류를 더 받음 */
   if(['검토 중','검토 완료','서명 대기','접수 준비'].includes(st)&&!demo)h+='<a class="b sec" href="upload.html?id='+encodeURIComponent(ID)+'&add=1">서류 더 올리기</a>';
+  /* 결정 통지서는 고객 주소로 가므로 받으시면 바로 올리게 함 */
+  if(['접수 완료','결정'].includes(st)&&!demo)h+='<p style="margin:14px 0 6px"><b>지자체에서 결정 통지서를 받으셨나요?</b><br>통지서는 고객님 주소로 갈 수 있습니다. 받으시면 사진을 찍어 바로 올려 주세요.</p><a class="b" href="upload.html?id='+encodeURIComponent(ID)+'&add=1&t=notice">결정 통지서 올리기</a>';
   h+='<a class="b sec" href="tel:01020507029">전화로 묻기</a></div>';
   if(st!=='진행 어려움')h+='<div class="card"><h2>전체 순서</h2><ol class="steps">'+FLOW.map((s,i)=>'<li class="'+(i===n?'on':i<n?'done':'')+'"><i>'+(i<n?'✓':i+1)+'</i><span>'+s+'</span></li>').join('')+'</ol></div>';
   o.innerHTML=h;
