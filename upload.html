@@ -176,7 +176,7 @@ SLOTS.forEach(s=>{
   <div><h3>${s.t}${s.r?'<span class="req">필수</span>':'<span class="opt">선택</span>'}</h3><p>${s.d}</p>
   <div class="pick"><label class="cam">사진 찍기<input type="file" accept="image/*" capture="environment" multiple></label><label>파일·사진첩에서 고르기<input type="file" accept="image/*,application/pdf" multiple></label></div>
   <div class="thumbs"></div></div>`;
-  el.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{add(s.k,i.files);i.value='';}));
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{add(s.k,[...i.files]);i.value='';}));
   host.append(el);
 });
 function shrink(file){
@@ -188,9 +188,11 @@ function shrink(file){
       const data=c.toDataURL('image/jpeg',.85);ok({name:file.name.replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data,thumb:data});};
     img.onerror=()=>no('사진을 읽지 못했습니다. 다시 찍어 주세요.');img.src=u;});
 }
+let reading=0; // 아직 읽는 중인 사진 묶음
 async function add(k,files){
+  reading++;
   for(const f of files){try{store[k].push(await shrink(f));}catch(e){$('err').textContent=e;}}
-  draw(k);
+  reading--;draw(k);
 }
 function draw(k){
   const el=$('s_'+k),box=el.querySelector('.thumbs');box.innerHTML='';
@@ -224,6 +226,7 @@ $('up').addEventListener('submit',async e=>{
   /* 잘못된 칸으로 데려가 표시 */
   const no=(msg,el)=>{$('err').textContent=msg;if(el){el.classList.add('bad');const p=document.createElement('p');p.className='why';p.textContent=msg;document.querySelectorAll('.why').forEach(x=>x.remove());el.after(p);el.scrollIntoView({behavior:'smooth',block:'center'});}};
   document.querySelectorAll('.why').forEach(x=>x.remove());
+  if(reading)return no('고르신 사진을 읽고 있습니다. 잠시 뒤 다시 눌러 주세요.');
   const miss=SLOTS.filter(s=>s.r&&!store[s.k].length);
   if(miss.length)return no('꼭 필요한 서류가 빠졌습니다: '+miss.map(s=>s.t).join(', '),$('s_'+miss[0].k));
   if(ADD&&!SLOTS.some(s=>store[s.k].length))return no('올릴 서류를 하나 이상 골라 주세요.',$('s_'+SLOTS[0].k));
@@ -238,16 +241,21 @@ $('up').addEventListener('submit',async e=>{
   if(!ADD&&!$('nb').value)return no('부동산 명의와 사업자등록증 명의가 같은지 골라 주세요.',$('nb'));
   if(CO&&!$('pv').value)return no('전에 하던 사업이 있는지 골라 주세요.',$('pv'));
   if(!$('ag').checked)return no('개인정보 수집·이용에 동의해 주세요.',$('ag').closest('label'));
-  const id=ADD||(RID=RID||rid()),p4=$('ph').value.replace(/\D/g,'').slice(-4); // 다시 보내도 같은 접수번호
+  let id=ADD||(RID=RID||rid()),p4=$('ph').value.replace(/\D/g,'').slice(-4); // 다시 보내도 같은 접수번호
   const files=[];SLOTS.forEach(s=>store[s.k].forEach((f,i)=>files.push({slot:s.t,name:s.k+'_'+(i+1)+'_'+f.name,type:f.type,data:f.data.split(',')[1]})));
+  if(files.length>40||files.reduce((a,f)=>a+f.data.length,0)>45e6)return no('한 번에 보내기에는 파일이 많거나 큽니다. '+(ADD?'나누어서 보내 주세요.':'일부를 빼고 먼저 보내 주세요. 나머지는 접수한 뒤 내 진행 확인에서 더 올리실 수 있습니다.'));
   const body={id,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[...(ADD?[]:[jt?'공동명의 지분 '+sh+(CO?' 함께 접수 '+CO:''):'',CO?'':PJ,FB,'지금 사용 '+$('us').value,$('udb').hidden?'':'사용 시작 '+$('ud').value,'사업자 명의 '+$('nb').value]),num($('tx').value)?'납부 취득세 '+$('tx').value+'원':'',$('ms').value.trim()].filter(Boolean).join(' / '),result:ADD?'[서류 추가]':q.get('m')||'',loc:q.get('loc')||'',job:JOB[job]||'',yr:q.get('yr')||'',prev:CO?$('pv').value:q.get('prev')||'',files,at:new Date().toISOString()};
   $('go').disabled=true;$('go').textContent='보내는 중입니다. 잠시만 기다려 주세요';$('bar').style.display='block';const bar=$('bar').firstElementChild;bar.style.width='30%';
+  let why='';
   try{
     if(ENDPOINT){
-      const txt=JSON.stringify(body);let j=null,done=tried&&!ADD&&await got(id,p4,1)==='y';tried=true;
+      let txt=JSON.stringify(body);let j=null,done=tried&&!ADD&&await got(id,p4,1)==='y';tried=true;
       if(!done){
-        try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});j=await r.json();}catch(e){j=null;}
-        if(j&&!j.ok)throw j.error||'전송 실패';
+        const send=async()=>{try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt});return await r.json();}catch(e){return null;}};
+        j=await send();
+        /* 앞서 보낸 뒤 휴대폰 번호를 고쳐 적은 경우: 새 접수번호로 한 번 더 */
+        if(!ADD&&j&&!j.ok&&/이미 쓰이는/.test(j.error)){id=body.id=RID=rid();txt=JSON.stringify(body);j=await send();}
+        if(j&&!j.ok){if(/너무 큽니다|몰려/.test(j.error))why=String(j.error).replace(/\.*$/,'. ');throw j.error||'전송 실패';}
         if(!j){ // 답을 읽지 못함: 이미 들어갔는지 먼저 보고, 없으면 다른 길로 보낸 뒤 확인될 때만 접수로 봄
           bar.style.width='60%';
           if(ADD||await got(id,p4,1)!=='y'){await formPost(txt);if(ADD||await got(id,p4,4)!=='y')throw NOCHK;}
@@ -263,7 +271,7 @@ $('up').addEventListener('submit',async e=>{
     if(jt&&!CO){const u=new URLSearchParams();['m','loc','job','yr','k','fb'].forEach(k=>q.get(k)&&u.set(k,q.get(k)));u.set('co',id);$('con').href='upload.html?'+u;$('cob').hidden=false;}
     try{sessionStorage.removeItem(KK);sessionStorage.removeItem('onse_paid');}catch(x){}
     $('up').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth'});
-  }catch(x){$('err').innerHTML=(x!==NOCHK?'보내지 못했습니다. 고르신 서류는 그대로 있으니 잠시 뒤 다시 눌러 주세요.':ADD?'서류를 보냈지만 잘 들어왔는지 확인하지 못했습니다. ':'아직 접수를 확인하지 못했습니다. 고르신 서류는 그대로 있으니 잠시 뒤 다시 눌러 주세요.')+(x===NOCHK&&ADD?'':' 계속 안 되면 ')+'<a href="tel:01020507029">010-2050-7029</a>로 전화 주'+(x===NOCHK&&ADD?'시면 바로 확인해 드리겠습니다.':'세요.');
+  }catch(x){$('err').innerHTML=(why?why+'고르신 서류는 그대로 있습니다.':x!==NOCHK?'보내지 못했습니다. 고르신 서류는 그대로 있으니 잠시 뒤 다시 눌러 주세요.':ADD?'서류를 보냈지만 잘 들어왔는지 확인하지 못했습니다. ':'아직 접수를 확인하지 못했습니다. 고르신 서류는 그대로 있으니 잠시 뒤 다시 눌러 주세요.')+(x===NOCHK&&ADD?'':' 계속 안 되면 ')+'<a href="tel:01020507029">010-2050-7029</a>로 전화 주'+(x===NOCHK&&ADD?'시면 바로 확인해 드리겠습니다.':'세요.');
     $('bar').style.display='none';$('go').textContent='다시 보내기';$('go').disabled=false;}
 });
 </script>
