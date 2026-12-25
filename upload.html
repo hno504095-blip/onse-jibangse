@@ -77,6 +77,7 @@ h2{font-size:20px;margin:30px 0 10px}
 
 <div class="tip"><b>찍기 전에</b><br>밝은 곳에서 서류 네 모서리가 다 보이게 찍어 주세요. 주민등록번호 뒷자리는 손가락이나 종이로 가려 주셔도 됩니다.</div>
 
+<div class="shut" id="shut" role="note" hidden style="border:2px solid #00463c;border-radius:12px;padding:20px 18px;margin:18px 0;background:#fff;color:#10201c;word-break:keep-all"><b style="display:block;font-size:20px;color:#00463c;margin-bottom:6px">지금은 새 접수를 받지 않습니다</b>정식 서비스를 준비하고 있습니다. 준비가 끝나면 이 화면에서 다시 접수를 받겠습니다. 문의는 <a href="tel:01020507029">010-2050-7029</a>로 전화 주세요. 이미 접수하신 분은 <a href="status.html">내 진행 확인</a>에서 확인하실 수 있습니다.</div>
 <form id="up" novalidate>
 <h2>올릴 서류</h2>
 <div id="slots"></div>
@@ -168,6 +169,12 @@ if(CO){
   document.querySelector('.lead').textContent='함께 취득하신 분 본인의 서류와 연락처를 적어 주세요. 접수번호와 서명은 한 분씩 따로입니다.';
   $('own').value='2';$('own').parentElement.hidden=true;$('pvb').hidden=false;joint();
 }
+/* 새 접수 닫음(2026-12-25). 다시 열 때 index.html, upload.html, check.html 세 곳의 OPEN을 true로 바꿈 */
+const OPEN=false;
+if(!OPEN&&!ADD){
+  document.querySelector('h1').textContent='지금은 새 접수를 받지 않습니다';document.querySelector('#shut b').style.display='none';$('shut').hidden=false;
+  ['.lead','.tip','#up','.alt','.flow'].forEach(i=>document.querySelector(i).style.display='none');
+}
 const store={};
 if(q.get('m')){const s=$('sum');s.hidden=false;s.innerHTML='';const b=document.createElement('b');b.textContent='자가진단 결과 : '+q.get('m');const t=document.createElement('span');t.textContent=[q.get('loc'),JOB[job],q.get('yr')].filter(Boolean).join(' · ');s.append(b,t);}
 const host=$('slots');
@@ -223,7 +230,7 @@ try{const o=JSON.parse(sessionStorage.getItem(KK)||'{}');KEEP.forEach(i=>{if(o[i
 $('up').addEventListener('input',()=>{try{sessionStorage.setItem(KK,JSON.stringify(Object.fromEntries(KEEP.map(i=>[i,$(i).value]))));}catch(e){}});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rid').textContent);$('cp').textContent='복사했습니다';}catch(e){const r=document.createRange();r.selectNodeContents($('rid'));getSelection().removeAllRanges();getSelection().addRange(r);$('cp').textContent='번호를 길게 눌러 복사해 주세요';}});
 $('up').addEventListener('submit',async e=>{
-  e.preventDefault();$('err').textContent='';
+  e.preventDefault();if(!OPEN&&!ADD)return;$('err').textContent='';
   document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
   /* 잘못된 칸으로 데려가 표시 */
   const no=(msg,el)=>{$('err').textContent=msg;if(el){el.classList.add('bad');const p=document.createElement('p');p.className='why';p.textContent=msg;document.querySelectorAll('.why').forEach(x=>x.remove());el.after(p);el.scrollIntoView({behavior:'smooth',block:'center'});}};

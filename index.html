@@ -328,6 +328,7 @@ footer p{margin:4px 0}
       <div class="res" id="res" role="status" aria-live="polite"></div>
     </form>
     <div class="quiz askbox" id="ask" hidden>
+      <div class="shut" id="shut" role="note" hidden style="border:2px solid #00463c;border-radius:12px;padding:20px 18px;margin:18px 0;background:#fff;color:#10201c;word-break:keep-all"><b style="display:block;font-size:20px;color:#00463c;margin-bottom:6px">지금은 새 접수를 받지 않습니다</b>정식 서비스를 준비하고 있습니다. 준비가 끝나면 이 화면에서 다시 접수를 받겠습니다. 문의는 <a href="tel:01020507029">010-2050-7029</a>로 전화 주세요.</div>
       <h2>상담 신청</h2>
       <small>연락처를 남겨주시면 지방세 전담팀이 연락드립니다. 주민등록번호와 계좌번호는 적지 마세요.</small>
     <form class="form" id="askf" style="margin-top:14px;max-width:none">
@@ -499,7 +500,7 @@ $('quiz').addEventListener('submit',e=>{
   if(g==='gA'&&yk==='21')d+=' 2021년 취득분은 경정청구 기한이 곧 끝나거나 이미 지났을 수 있어 서둘러야 합니다.';
   if(g==='gA'&&fb==='u')d+=' 처음 등록한 업종은 서류로 확인해 드립니다.';
   res.className='res on '+g;res.innerHTML='';
-  const bb=document.createElement('b');bb.textContent=m;const p=document.createElement('span');p.textContent=d;res.append(bb,p);
+  const bb=document.createElement('b');bb.textContent=m;if(!OPEN)d=d.replace(/ ?[^.]*보내주시면 예상 환급액을 계산해 드립니다\./,'');const p=document.createElement('span');p.textContent=d;res.append(bb,p);
   const sel=id=>{const e=$(id);return e&&e.selectedIndex>0?e.options[e.selectedIndex].text:'';};
   const go=document.createElement('a');go.className='go';go.href='#ask';go.textContent='서류 없이 전화 상담만 신청';go.addEventListener('click',()=>{$('ask').hidden=false;});
   go.addEventListener('click',()=>{const loc=[sel('q1a'),sel('q1b')].filter(Boolean).join(' ');if(loc&&!$('ad').value)$('ad').value=loc;
@@ -508,12 +509,16 @@ $('quiz').addEventListener('submit',e=>{
     up.href='upload.html?'+new URLSearchParams({m,loc:[sel('q1a'),sel('q1b')].filter(Boolean).join(' '),job:b,yr:sel('q3'),prev:h,...(h==='y'?{pj:pj.join('.')}:{}),fb,k:(pop&&y>=2023&&POPJOB.includes(b))?'pop':'sme'}).toString();
     up.textContent='서류 올리고 예상 환급액 받기';up.title='서류를 지금 올리면 세무사가 검토해 예상 환급액을 알려드립니다';res.append(up);}
   if((g==='gA'||g==='gB')&&m!=='모든 질문에 답해 주세요'){const ck=document.createElement('a');ck.className='go';ck.href=res.querySelector('.go.up')?res.querySelector('.go.up').href.replace('upload.html','check.html'):'check.html';ck.textContent='예상 환급액 보기';res.append(ck);}
-  const row=document.createElement('div');row.className='gorow';row.append(...res.querySelectorAll('.go'),go);
-  const hint=document.createElement('small');hint.className='gohint';hint.textContent=row.querySelector('.go.up')?'서류가 있으면 왼쪽(가장 빠름), 서류 없이 먼저 이야기해 보시려면 오른쪽을 누르세요.':'지방세 전담팀이 연락드립니다.';
+  if(!OPEN){res.querySelectorAll('.go.up').forEach(x=>x.remove());go.remove();}
+  const row=document.createElement('div');row.className='gorow';row.append(...res.querySelectorAll('.go'),...(OPEN?[go]:[]));
+  const hint=document.createElement('small');hint.className='gohint';hint.textContent=row.querySelector('.go.up')?'서류가 있으면 왼쪽(가장 빠름), 서류 없이 먼저 이야기해 보시려면 오른쪽을 누르세요.':OPEN?'지방세 전담팀이 연락드립니다.':'지금은 새 접수를 받지 않습니다. 정식 서비스를 준비하고 있습니다.';
   if(m!=='모든 질문에 답해 주세요')res.append(row,hint);
   if(m!=='모든 질문에 답해 주세요'){$('ask').hidden=false;const loc=[sel('q1a'),sel('q1b')].filter(Boolean).join(' ');if(loc)$('ad').value=loc;$('ms').value='[자가진단 결과] '+m+' / 업종: '+(sel('q2')||'-')+' / 취득 시기: '+(sel('q3')||'-');}
 });
 /* 자가진단 답을 이 창에만 기억해, 다른 화면에 다녀와도 다시 고르지 않게 함 */
+/* 새 접수 닫음(2026-12-25). 다시 열 때 index.html, upload.html, check.html 세 곳의 OPEN을 true로 바꿈 */
+const OPEN=false;
+if(!OPEN){$('shut').hidden=false;[...$('ask').children].forEach(x=>{if(x.id!=='shut')x.style.display='none';});}
 const QS=['q1a','q1b','q2','q3','q4','q4a','q4b','q4c','q4e','q5'];
 $('quiz').addEventListener('submit',()=>{try{sessionStorage.setItem('onse_quiz',JSON.stringify({s:QS.map(i=>$(i).selectedIndex),c:[...document.querySelectorAll('#q4d input')].map(x=>x.checked)}))}catch(e){}});
 try{const o=JSON.parse(sessionStorage.getItem('onse_quiz')||'null');if(o){QS.forEach((i,n)=>{const e=$(i);if(o.s[n]>=0&&o.s[n]<e.options.length){e.selectedIndex=o.s[n];e.dispatchEvent(new Event('change'));}});document.querySelectorAll('#q4d input').forEach((x,n)=>x.checked=!!o.c[n]);$('quiz').requestSubmit();}}catch(e){}
@@ -526,7 +531,7 @@ const formPost=txt=>new Promise(ok=>{const n='ask'+Date.now(),f=document.createE
 const jsonp=p=>new Promise((ok,no)=>{const cb='onseCb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),end=()=>{clearTimeout(t);window[cb]=()=>{};s.remove();};const t=setTimeout(()=>{end();no();},15000);window[cb]=d=>{end();ok(d);};s.onerror=()=>{end();no();};s.src=ENDPOINT+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s);});
 async function got(id,p4,n){let r='?';for(let i=0;i<n;i++){if(i)await new Promise(w=>setTimeout(w,3000));try{const d=await jsonp({act:'status',id,p4});if(d&&d.ok&&d.stage)return 'y';if(d&&d.ok===false)r='n';}catch(e){}}return r;}
 let AID='',atried=false;
-$('askf').addEventListener('submit',async e=>{e.preventDefault();$('ok').style.display='none';$('askerr').textContent='';
+$('askf').addEventListener('submit',async e=>{e.preventDefault();if(!OPEN)return;$('ok').style.display='none';$('askerr').textContent='';
   if($('ph').value.replace(/\D/g,'').length<8)return $('askerr').textContent='연락처를 확인해 주세요.';
   const btn=$('askf').querySelector('button[type=submit]'),bt=btn.textContent;btn.disabled=true;btn.textContent='보내는 중입니다. 잠시만 기다려 주세요';
   const d=new Date(),p=n=>String(n).padStart(2,'0');
