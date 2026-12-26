@@ -119,6 +119,8 @@ function show(r){
   if(pay&&pm)h+='<div class="card" id="story"><h2>사례로 소개해도 될까요?</h2>'+(pm[5]==='Y'?'<p><b>동의해 주셔서 고맙습니다.</b><br>지역(시·도)과 업종만 소개합니다. 마음이 바뀌시면 언제든 거두실 수 있습니다.</p><button class="b sec" type="button" data-y="N">동의 거두기</button>'
     :pm[5]==='N'?'<p>소개하지 않겠습니다. 알려 주셔서 고맙습니다.</p><button class="b sec" type="button" data-y="Y">다시 생각해 보니 동의합니다</button>'
     :'<p>같은 고민을 하시는 분들께 "이런 분이 환급을 받으셨다"고 홈페이지와 카카오톡 채널, 영상에서 소개하고 싶습니다.</p><p class="note">쓰는 내용: 지역(시·도), 업종, 환급을 받았다는 사실<br>쓰지 않는 내용: 이름, 상호, 주소, 금액<br>기간: 동의를 거두실 때까지. 이 화면에서 언제든 거두실 수 있습니다.<br>동의하지 않으셔도 불이익은 없습니다.</p><button class="b" type="button" data-y="Y">동의합니다</button><button class="b sec" type="button" data-y="N">소개하지 말아 주세요</button>')+'<p class="err" id="se"></p></div>';
+  /* 사칭 연락 가려내기 */
+  h+='<div class="card" id="safe"><h2>저희 연락이 맞는지 확인하세요</h2><p>저희 전화번호는 <a href="tel:01020507029" style="white-space:nowrap">010-2050-7029</a>와 사무실 <a href="tel:025651622" style="white-space:nowrap">02-565-1622</a>입니다. 다른 번호로 저희라고 하는 연락을 받으시면 끊고 위 번호로 다시 걸어 주세요.</p><p style="margin-bottom:4px"><b>저희는 이런 것을 요구하지 않습니다.</b></p><ul style="margin:0;padding-left:20px"><li>통장이나 카드 비밀번호, 문자로 온 인증번호</li><li>휴대폰에 앱을 설치하는 일</li><li>환급이 결정되기 전에 보내는 돈</li></ul><p class="note">수수료를 따로 보내실 때도 세무법인 온세 이름의 계좌만 씁니다.</p></div>';
   if(st!=='진행 어려움')h+='<div class="card"><h2>전체 순서</h2><ol class="steps">'+FLOW.map((s,i)=>'<li class="'+(i===n?'on':i<n?'done':'')+'"><i>'+(i<n?'✓':i+1)+'</i><span>'+s+'</span></li>').join('')+'</ol></div>';
   o.innerHTML=h;
   o.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{dm.stage=b.dataset.s;dm.req='';show({ok:true,stage:dm.stage,refund:'약 3,900만원',name:'홍길동',req:dm.req})});
