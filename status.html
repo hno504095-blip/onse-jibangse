@@ -105,22 +105,29 @@ function show(r){
   /* 결정 통지서는 고객 주소로 가므로 받으시면 바로 올리게 함 */
   if(['접수 완료','결정'].includes(st)&&!demo)h+='<p style="margin:14px 0 6px"><b>지자체에서 결정 통지서를 받으셨나요?</b><br>통지서는 고객님 주소로 갈 수 있습니다. 받으시면 사진을 찍어 바로 올려 주세요.</p><a class="b" href="upload.html?id='+encodeURIComponent(ID)+'&add=1&t=notice">결정 통지서 올리기</a>';
   /* 환급금이 고객 통장에 들어왔는지 알려 주는 칸. 거부로 끝난 건에는 나오지 않게 정산이 끝난 글이 있을 때만 */
-  const pm=String(r.req||'').match(/^환급 (\d\d)(\d\d)(\d\d) (\d+)$/),pay=!demo&&(st==='환급·정산'||(st==='종료'&&/수수료 정산이 끝났습니다/.test(r.note||'')));
+  const pm=String(r.req||'').match(/^환급 (\d\d)(\d\d)(\d\d) (\d+)([YN]?)$/),pay=!demo&&(st==='환급·정산'||(st==='종료'&&/수수료 정산이 끝났습니다/.test(r.note||'')));
   if(pay)h+=(pm?'<p style="margin:14px 0 6px"><b>알려 주셔서 고맙습니다.</b><br>20'+pm[1]+'년 '+(+pm[2])+'월 '+(+pm[3])+'일에 '+(+pm[4]).toLocaleString('ko-KR')+'원이 들어왔다고 적어 두었습니다.</p>':'')+
     '<details'+(pm?'':' open')+' style="margin:14px 0 6px"><summary style="font-weight:700;cursor:pointer;padding:8px 0">'+(pm?'날짜나 금액 고치기':'환급금이 통장에 들어왔나요?')+'</summary><p class="note" style="margin:0 0 6px">통장에 찍힌 날과 금액을 그대로 적어 주세요. 안내해 드린 금액과 맞는지 저희가 살펴보겠습니다.</p><label for="pd">들어온 날</label><input id="pd" type="date"><label for="pa">들어온 금액(원)</label><input id="pa" inputmode="numeric" placeholder="예: 5,000,000"><button class="b" id="pb" type="button">환급금 받았다고 알리기</button><p class="err" id="pe"></p></details>';
   h+='<a class="b sec" href="tel:01020507029">전화로 묻기</a></div>';
+  /* 환급금을 받았다고 알린 뒤에만 사례 소개 동의를 여쭘 */
+  if(pay&&pm)h+='<div class="card" id="story"><h2>사례로 소개해도 될까요?</h2>'+(pm[5]==='Y'?'<p><b>동의해 주셔서 고맙습니다.</b><br>지역(시·도)과 업종만 소개합니다. 마음이 바뀌시면 언제든 거두실 수 있습니다.</p><button class="b sec" type="button" data-y="N">동의 거두기</button>'
+    :pm[5]==='N'?'<p>소개하지 않겠습니다. 알려 주셔서 고맙습니다.</p><button class="b sec" type="button" data-y="Y">다시 생각해 보니 동의합니다</button>'
+    :'<p>같은 고민을 하시는 분들께 "이런 분이 환급을 받으셨다"고 홈페이지와 카카오톡 채널, 영상에서 소개하고 싶습니다.</p><p class="note">쓰는 내용: 지역(시·도), 업종, 환급을 받았다는 사실<br>쓰지 않는 내용: 이름, 상호, 주소, 금액<br>기간: 동의를 거두실 때까지. 이 화면에서 언제든 거두실 수 있습니다.<br>동의하지 않으셔도 불이익은 없습니다.</p><button class="b" type="button" data-y="Y">동의합니다</button><button class="b sec" type="button" data-y="N">소개하지 말아 주세요</button>')+'<p class="err" id="se"></p></div>';
   if(st!=='진행 어려움')h+='<div class="card"><h2>전체 순서</h2><ol class="steps">'+FLOW.map((s,i)=>'<li class="'+(i===n?'on':i<n?'done':'')+'"><i>'+(i<n?'✓':i+1)+'</i><span>'+s+'</span></li>').join('')+'</ol></div>';
   o.innerHTML=h;
   o.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{dm.stage=b.dataset.s;dm.req='';show({ok:true,stage:dm.stage,refund:'약 3,900만원',name:'홍길동',req:dm.req})});
   const pb=$('pb');if(pb){
     const today=new Date(Date.now()+324e5).toISOString().slice(0,10);$('pd').max=today;
-    $('pd').oninput=()=>{$('pe').textContent=''};$('pa').oninput=()=>{$('pe').textContent='';const n=$('pa').value.replace(/\D/g,'').slice(0,10);$('pa').value=n?(+n).toLocaleString('ko-KR'):''};
+    $('pd').oninput=()=>{$('pe').textContent=''};$('pa').oninput=()=>{$('pe').textContent='';const n=$('pa').value.replace(/\D/g,'').slice(0,9);$('pa').value=n?(+n).toLocaleString('ko-KR'):''};
     pb.onclick=async()=>{const d=$('pd').value,a=+$('pa').value.replace(/\D/g,'');$('pe').textContent='';
       if(!/^20\d\d-\d\d-\d\d$/.test(d)||d>today){$('pe').textContent='통장에 들어온 날을 골라 주세요.';return}
       if(a<1000){$('pe').textContent='통장에 들어온 금액을 적어 주세요.';return}
-      const v='환급 '+d.slice(2).replace(/-/g,'')+' '+a;pb.disabled=true;
+      const v='환급 '+d.slice(2).replace(/-/g,'')+' '+a+(pm?pm[5]:'');pb.disabled=true;
       try{const x=await api({act:'req',id:ID,p4:P4,v});if(!x.ok)throw 0;r.req=v;show(r)}
       catch(e){pb.disabled=false;$('pe').textContent='지금은 보내지 못했습니다. 잠시 뒤 다시 눌러 주시거나 010-2050-7029로 전화 주세요.'}};}
+  o.querySelectorAll('[data-y]').forEach(b=>b.onclick=async()=>{const v=pm[0].replace(/[YN]$/,'')+b.dataset.y;b.disabled=true;$('se').textContent='';
+    try{const x=await api({act:'req',id:ID,p4:P4,v});if(!x.ok)throw 0;r.req=v;show(r);$('story').scrollIntoView()}
+    catch(e){b.disabled=false;$('se').textContent='지금은 보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}});
   const acc=$('acc');if(acc)acc.onclick=async()=>{
     if(demo){dm.req='맡길게요';show({ok:true,stage:dm.stage,refund:'약 3,900만원',name:'홍길동',req:'맡길게요'});return}
     acc.disabled=true;try{const x=await api({act:'req',id:ID,p4:P4,v:'맡길게요'});if(x.ok){r.req='맡길게요';show(r)}else throw 0}
