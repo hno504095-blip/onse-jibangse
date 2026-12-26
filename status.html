@@ -111,6 +111,10 @@ function show(r){
   if(pay)h+=(pm?'<p style="margin:14px 0 6px"><b>알려 주셔서 고맙습니다.</b><br>20'+pm[1]+'년 '+(+pm[2])+'월 '+(+pm[3])+'일에 '+(+pm[4]).toLocaleString('ko-KR')+'원이 들어왔다고 적어 두었습니다.</p>':'')+
     '<details'+(pm?'':' open')+' style="margin:14px 0 6px"><summary style="font-weight:700;cursor:pointer;padding:8px 0">'+(pm?'날짜나 금액 고치기':'환급금이 통장에 들어왔나요?')+'</summary><p class="note" style="margin:0 0 6px">통장에 찍힌 날과 금액을 그대로 적어 주세요. 안내해 드린 금액과 맞는지 저희가 살펴보겠습니다.</p><label for="pd">들어온 날</label><input id="pd" type="date"><label for="pa">들어온 금액(원)</label><input id="pa" inputmode="numeric" placeholder="예: 5,000,000"><button class="b" id="pb" type="button">환급금 받았다고 알리기</button><p class="err" id="pe"></p></details>';
   h+='<a class="b sec" href="tel:01020507029">전화로 묻기</a></div>';
+  /* 돌려받은 취득세는 장부의 취득가액에 들어 있던 돈이라, 장부를 맡은 세무사에게 알리게 함 */
+  if(pay){const back=(String(r.note||'').match(/환급금 ([\d,]+원)/)||[])[1];
+    h+='<div class="card"><h2>장부를 맡은 세무사에게도 알려 주세요</h2><p>내셨던 취득세는 장부에서 건물과 땅을 산 값에 들어가 있을 수 있습니다. 돌려받으셨으니 장부도 맞춰야 나중에 세금이 틀어지지 않습니다. 아래 글을 복사해 지자체 결정 통지서와 함께 보내 주세요.</p><div class="msg" id="bk">'+
+    '안녕하세요. 사업용 부동산을 살 때 냈던 취득세 일부를 경정청구로 돌려받게 되었습니다.'+(back?'\n환급금: '+esc(back)+'(환급가산금이 들어 있을 수 있습니다)':'')+'\n장부의 취득가액과 감가상각을 고쳐야 하는지 봐 주시고, 환급가산금과 이번에 낸 수수료도 함께 반영해 주세요. 자세한 금액은 지자체 결정 통지서에 있습니다.</div><button class="b sec" type="button" id="bc">글 복사하기</button><p class="note">장부를 따로 맡기지 않으셨다면 소득세나 법인세를 신고하실 때 반영해 주세요. 어려우시면 전화 주세요.</p></div>';}
   /* 환급금을 받았다고 알린 뒤에만 사례 소개 동의를 여쭘 */
   if(pay&&pm)h+='<div class="card" id="story"><h2>사례로 소개해도 될까요?</h2>'+(pm[5]==='Y'?'<p><b>동의해 주셔서 고맙습니다.</b><br>지역(시·도)과 업종만 소개합니다. 마음이 바뀌시면 언제든 거두실 수 있습니다.</p><button class="b sec" type="button" data-y="N">동의 거두기</button>'
     :pm[5]==='N'?'<p>소개하지 않겠습니다. 알려 주셔서 고맙습니다.</p><button class="b sec" type="button" data-y="Y">다시 생각해 보니 동의합니다</button>'
@@ -130,6 +134,9 @@ function show(r){
   o.querySelectorAll('[data-y]').forEach(b=>b.onclick=async()=>{const v=pm[0].replace(/[YN]$/,'')+b.dataset.y;b.disabled=true;$('se').textContent='';
     try{const x=await api({act:'req',id:ID,p4:P4,v});if(!x.ok)throw 0;r.req=v;show(r);$('story').scrollIntoView()}
     catch(e){b.disabled=false;$('se').textContent='지금은 보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}});
+  const bc=$('bc');if(bc)bc.onclick=async()=>{const t=$('bk').textContent;let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+    bc.textContent=ok?'복사했습니다':'글을 길게 눌러 복사해 주세요'};
   const acc=$('acc');if(acc)acc.onclick=async()=>{
     if(demo){dm.req='맡길게요';show({ok:true,stage:dm.stage,refund:'약 3,900만원',name:'홍길동',req:'맡길게요'});return}
     acc.disabled=true;try{const x=await api({act:'req',id:ID,p4:P4,v:'맡길게요'});if(x.ok){r.req='맡길게요';show(r)}else throw 0}
