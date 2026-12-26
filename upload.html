@@ -157,7 +157,7 @@ const SLOTS=[
  {k:'etc',t:'그 밖의 서류',r:0,d:'계약서, 지자체 안내문 등 참고가 될 만한 것이 있으면 올려 주세요.'}
 ];
 /* 접수한 뒤 빠진 서류를 같은 접수번호로 더 올리기: upload.html?id=J…&add=1 */
-const ADD=q.get('add')==='1'&&/^J\d{6}-[A-Z0-9]{4}$/.test((q.get('id')||'').toUpperCase())?q.get('id').toUpperCase():'';
+const ADD=q.get('add')==='1'&&/^J\d{6}-(?:[A-Z0-9]{4}|[A-Z0-9]{6})$/.test((q.get('id')||'').toUpperCase())?q.get('id').toUpperCase():'';
 if(ADD){
   SLOTS.forEach(s=>s.r=0);SLOTS.unshift(SLOTS.splice(SLOTS.findIndex(s=>s.k==='hist'),1)[0]);
   SLOTS[0].d=SLOTS[0].d.replace('지금 없으면 나중에 내셔도 됩니다. ','');
@@ -174,7 +174,7 @@ if(NT){
   $('ndb').hidden=false;$('go').textContent='통지서 보내기';
 }
 /* 공동 명의자 이어서 접수: upload.html?…&co=J…(먼저 접수한 분의 번호) */
-const CO=!ADD&&/^J\d{6}-[A-Z0-9]{4}$/.test((q.get('co')||'').toUpperCase())?q.get('co').toUpperCase():'';
+const CO=!ADD&&/^J\d{6}-(?:[A-Z0-9]{4}|[A-Z0-9]{6})$/.test((q.get('co')||'').toUpperCase())?q.get('co').toUpperCase():'';
 const joint=()=>{const j=$('own').value==='2';$('shb').hidden=!j;$('cot').hidden=!j||!!CO;};
 $('own').addEventListener('change',joint);
 if(CO){
@@ -223,7 +223,7 @@ function draw(k){
     const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','지우기');x.onclick=()=>{store[k].splice(i,1);draw(k);};fig.append(x);box.append(fig);});
   el.classList.toggle('done',store[k].length>0);
 }
-function rid(){const d=new Date(),p=n=>String(n).padStart(2,'0');const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return 'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+s;}
+function rid(){const d=new Date(),p=n=>String(n).padStart(2,'0');const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(6)))s+=c[x%32];return 'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+s;}
 const PJN={same:'같은 업종',rent:'임대업',lodge:'민박·모텔',diff:'그 밖의 업종'},PJ=(q.get('pj')||'').split('.').map(x=>PJN[x]).filter(Boolean).map((x,i)=>(i?'':'전 사업 업종 ')+x).join(', '),FB={chg:'처음 등록 업종 다름',u:'처음 등록 업종 모름',ok:'처음 등록 업종 같음'}[q.get('fb')]||'';
 const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
 if(!q.get('k'))$('txh').hidden=true;
@@ -282,7 +282,7 @@ $('up').addEventListener('submit',async e=>{
         j=await send();
         /* 앞서 보낸 뒤 휴대폰 번호를 고쳐 적은 경우: 새 접수번호로 한 번 더 */
         if(!ADD&&j&&!j.ok&&/이미 쓰이는/.test(j.error)){id=body.id=RID=rid();txt=JSON.stringify(body);j=await send();}
-        if(j&&!j.ok){if(/너무 큽니다|몰려|접수하실 때와 다릅니다/.test(j.error))why=String(j.error).replace(/\.*$/,'. ');throw j.error||'전송 실패';}
+        if(j&&!j.ok){if(/너무 큽니다|몰려|여러 번 접수|접수하실 때와 다릅니다/.test(j.error))why=String(j.error).replace(/\.*$/,'. ');throw j.error||'전송 실패';}
         if(!j){ // 답을 읽지 못함: 이미 들어갔는지 먼저 보고, 없으면 다른 길로 보낸 뒤 확인될 때만 접수로 봄
           bar.style.width='60%';
           if(ADD||await got(id,p4,1)!=='y'){await formPost(txt);if(ADD||await got(id,p4,4)!=='y')throw NOCHK;}

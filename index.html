@@ -535,7 +535,7 @@ $('askf').addEventListener('submit',async e=>{e.preventDefault();if(!OPEN)return
   if($('ph').value.replace(/\D/g,'').length<8)return $('askerr').textContent='연락처를 확인해 주세요.';
   const btn=$('askf').querySelector('button[type=submit]'),bt=btn.textContent;btn.disabled=true;btn.textContent='보내는 중입니다. 잠시만 기다려 주세요';
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  AID=AID||'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  AID=AID||'J'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
   const body={id:AID,name:$('nm').value.trim(),phone:$('ph').value.trim(),memo:[$('tm').value?'통화 희망 '+$('tm').value:'',$('ms').value.trim()].filter(Boolean).join(' / '),result:'[홈페이지 상담 신청]',loc:$('ad').value.trim(),job:'',yr:'',prev:'',files:[],at:d.toISOString()};
   try{const txt=JSON.stringify(body),p4=body.phone.replace(/\D/g,'').slice(-4);let j=null,done=atried&&await got(AID,p4,1)==='y';atried=true;
     if(!done){
